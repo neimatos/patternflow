@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/neimatos/patternflow/blob/main/schemas/control-command.schema.json",
+  "title": "PatternFlow control command (one file in the control directory)",
+  "description": "template/docs/50-standards/CONTROL-PROTOCOL.md",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "cmd"
+      ],
+      "properties": {
+        "cmd": {
+          "const": "pause"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "cmd"
+      ],
+      "properties": {
+        "cmd": {
+          "const": "resume"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "cmd"
+      ],
+      "properties": {
+        "cmd": {
+          "const": "kill"
+        },
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "cmd",
+        "task"
+      ],
+      "properties": {
+        "cmd": {
+          "const": "skip"
+        },
+        "task": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "cmd",
+        "task"
+      ],
+      "properties": {
+        "cmd": {
+          "const": "retry"
+        },
+        "task": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "cmd",
+        "scope",
+        "key",
+        "value"
+      ],
+      "properties": {
+        "cmd": {
+          "const": "set_cap"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "cmd",
+        "milestone"
+      ],
+      "properties": {
+        "cmd": {
+          "const": "approve"
+        },
+        "milestone": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "cmd",
+        "task"
+      ],
+      "properties": {
+        "cmd": {
+          "const": "start_task"
+        },
+        "task": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  ]
+}

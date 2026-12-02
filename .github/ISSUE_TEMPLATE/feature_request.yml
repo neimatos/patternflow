@@ -1,0 +1,29 @@
+name: Idea or improvement
+description: A change to the loop, the agents, the dashboard, the packs or the docs.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What is hard or missing today, with an example.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: The smallest change that solves it. Name the files or commands it touches if you know them.
+    validations:
+      required: true
+  - type: textarea
+    id: contract
+    attributes:
+      label: Contracts it touches
+      description: Config keys, events, control commands, registry fields, reply blocks or the HTTP API (see docs/stability.md). Write "none" if none.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Would you work on it?
+      options:
+        - label: I would like to open the pull request

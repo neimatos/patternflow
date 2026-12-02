@@ -1,0 +1,39 @@
+# An unattended run with the network closed except for a few hosts.
+#   docker compose -f examples/container/compose.yaml run --rm run bash
+# The `run` container is on a private network with no route out; its only way
+# out is the `egress` proxy, which allows the hosts in egress/allowed-hosts.txt.
+name: patternflow
+
+services:
+  egress:
+    build: ./egress
+    networks: [sealed, outside]
+    restart: unless-stopped
+
+  run:
+    build:
+      context: ../..
+      dockerfile: examples/container/Dockerfile
+    networks: [sealed]
+    depends_on: [egress]
+    environment:
+      HTTPS_PROXY: http://egress:8888
+      HTTP_PROXY: http://egress:8888
+      https_proxy: http://egress:8888
+      http_proxy: http://egress:8888
+      NO_PROXY: localhost,127.0.0.1
+      # Taken from your shell when set; never written here.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    mem_limit: 4g
+    cpus: 2
+    pids_limit: 512
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ./check-egress.mjs:/usr/local/bin/check-egress.mjs:ro
+    command: ["patternflow", "--help"]
+
+networks:
+  sealed:
+    internal: true
+  outside: {}

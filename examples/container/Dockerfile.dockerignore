@@ -1,0 +1,9 @@
+# Build context is the repository root: send only what the kit needs.
+.git
+node_modules
+coverage
+docs/images
+examples
+test
+**/test
+*.tgz

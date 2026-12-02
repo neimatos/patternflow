@@ -1,0 +1,1 @@
+L3 unattended, resumed. The previous stop was the account usage limit or a session cap, not a decision. Continue exactly where you stopped; re-read the active file first if you are unsure of the state. Your last message must end with the LOOP-RESULT block.

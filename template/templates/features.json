@@ -1,0 +1,3 @@
+{
+  "_readme": "Pattern registry: the single index of implementation patterns. One key per pattern. Field rules: .patternflow-ai-factory/docs/50-standards/PATTERNS.md and LANES.md (Pattern lifecycle). Validate with `patternflow validate-registry`. Keys starting with _ are notes."
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/neimatos/patternflow/blob/main/schemas/event.schema.json",
+  "title": "PatternFlow event (one line of the NDJSON stream and the run ledger)",
+  "description": "Envelope of every event. Kinds and payloads: template/docs/50-standards/EVENT-SCHEMA.md.",
+  "type": "object",
+  "required": [
+    "ts",
+    "runId",
+    "kind",
+    "payload"
+  ],
+  "properties": {
+    "ts": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+    },
+    "runId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parentId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sessionId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "pattern": "^(violation|[a-z]+(\\.[a-z_]+)+)$"
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}

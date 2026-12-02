@@ -1,0 +1,1 @@
+L3 unattended, resumed. Decision {{escalation}} is written in the active file under `##### decision {{escalation}}`, with its spec write-back. Re-read that block, apply the write-back if the Sr. PE left it to you, and continue from the phase that escalated. Your last message must end with the LOOP-RESULT block.

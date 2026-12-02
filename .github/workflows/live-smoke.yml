@@ -1,0 +1,29 @@
+name: Live smoke test
+
+# Started by hand only (Actions > Live smoke test > Run workflow): it calls the real
+# decision service with TYPESAFE_API_KEY and spends one API call.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: GitHub environment that holds the TYPESAFE_API_KEY secret
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  lane-router:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: lane-router ping against the live API
+        env:
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+        run: node scripts/live-smoke.mjs

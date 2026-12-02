@@ -1,0 +1,584 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/neimatos/patternflow/blob/main/schemas/loop.config.schema.json",
+  "title": "PatternFlow driver config (.patternflow-ai-factory/loop/loop.config.json)",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Version of this format; absent means 1"
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider": {
+      "$ref": "#/$defs/provider"
+    },
+    "claudeBin": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Legacy: Claude Code command when provider.bin is absent"
+    },
+    "repos": {
+      "type": "object",
+      "required": [
+        "primary"
+      ],
+      "properties": {
+        "primary": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "areas": {
+              "description": "One repository in parts: each area is a side of the pattern registry, with its folder relative to the repository root",
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "secondary": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "name",
+                "root"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                },
+                "root": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "git": {
+      "type": "object",
+      "properties": {
+        "baseBranch": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "milestones": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      }
+    },
+    "models": {
+      "type": "object",
+      "properties": {
+        "srpe": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A tier (strong, balanced, fast), a Claude alias (opus, sonnet, haiku) or an exact model id"
+        },
+        "srpeEffort": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultracode",
+            null
+          ]
+        },
+        "task": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A tier (strong, balanced, fast), a Claude alias (opus, sonnet, haiku) or an exact model id"
+        },
+        "taskEffort": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultracode",
+            null
+          ]
+        }
+      }
+    },
+    "caps": {
+      "type": "object",
+      "properties": {
+        "taskBudgetUsd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "taskTimeoutMinutes": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "runBudgetUsd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "srpeBudgetUsd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "decisions": {
+      "type": "object",
+      "properties": {
+        "laneRouter": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "humanGate": {
+              "type": "boolean"
+            },
+            "gateConsole": {
+              "type": "boolean"
+            },
+            "model": {
+              "type": "string"
+            },
+            "timeoutMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxRetries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "totalTimeoutMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "allowUnattendedNovel": {
+              "type": "boolean"
+            },
+            "shadowAfterCases": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "gatePollSeconds": {
+              "type": "number",
+              "minimum": 1
+            },
+            "laneFeedbackCases": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "calibrationDir": {
+              "type": "string"
+            },
+            "minCasesToClose": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Labelled lane-gate cases needed before the gate may close and novel tasks run unattended (default 100; 0 removes the minimum)"
+            }
+          }
+        }
+      }
+    },
+    "records": {
+      "type": "object",
+      "properties": {
+        "publish": {
+          "enum": [
+            "push",
+            "commit",
+            "off"
+          ]
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "remote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transcripts": {
+          "enum": [
+            "off",
+            "calls",
+            "full"
+          ]
+        }
+      }
+    },
+    "usageLimitPollMinutes": {
+      "type": "number",
+      "minimum": 1
+    },
+    "usageLimitMaxWaitMinutes": {
+      "type": "number",
+      "minimum": 0
+    },
+    "maxAttemptsPerTask": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "maxTasksPerRun": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "events": {
+      "type": "object",
+      "properties": {
+        "current": {
+          "type": "string"
+        },
+        "perRunDir": {
+          "type": "string"
+        },
+        "perRunLedgerDir": {
+          "type": "string"
+        }
+      }
+    },
+    "control": {
+      "type": "object",
+      "properties": {
+        "dir": {
+          "type": "string"
+        },
+        "pollMs": {
+          "type": "integer",
+          "minimum": 100
+        }
+      }
+    },
+    "alwaysAllow": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "srpe": {
+      "type": "object",
+      "description": "The Sr. PE (Senior Principal Engineer), the planning session",
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The name it goes by in messages and that it is told; init picks one at random"
+        }
+      }
+    },
+    "done": {
+      "type": "object",
+      "description": "DONE.md rotation: older entries move to docs/20-tasks/archive/DONE-<label>.md before a plan.",
+      "properties": {
+        "maxLines": {
+          "type": "integer",
+          "minimum": 50,
+          "description": "DONE.md over this many lines rotates (default 400)"
+        },
+        "keep": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Newest entries kept in DONE.md on a size rotation (default 20)"
+        },
+        "archiveAtMilestone": {
+          "type": "boolean",
+          "description": "Move every entry to archive/DONE-<milestone>.md once a milestone is approved (default true)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "signing": {
+      "type": "object",
+      "description": "Commit signing (docs/signing.md): the author, the signer and the message lines of each kind of commit.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Sign every commit; the run does not start without the keys (default false)"
+        },
+        "provider": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "email": {
+              "type": "string",
+              "minLength": 3
+            }
+          },
+          "additionalProperties": false
+        },
+        "kinds": {
+          "type": "object",
+          "description": "Who authors and signs each kind of commit (docs/signing.md); a kind left out keeps the default",
+          "properties": {
+            "task": {
+              "type": "object",
+              "properties": {
+                "author": {
+                  "enum": [
+                    "owner",
+                    "provider"
+                  ]
+                },
+                "sign": {
+                  "enum": [
+                    "owner",
+                    "provider",
+                    "owner+provider-tag",
+                    "none"
+                  ]
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Message lines added at the end; {provider} becomes \"Name <email>\""
+                }
+              },
+              "additionalProperties": false
+            },
+            "spec": {
+              "type": "object",
+              "properties": {
+                "author": {
+                  "enum": [
+                    "owner",
+                    "provider"
+                  ]
+                },
+                "sign": {
+                  "enum": [
+                    "owner",
+                    "provider",
+                    "owner+provider-tag",
+                    "none"
+                  ]
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Message lines added at the end; {provider} becomes \"Name <email>\""
+                }
+              },
+              "additionalProperties": false
+            },
+            "kit": {
+              "type": "object",
+              "properties": {
+                "author": {
+                  "enum": [
+                    "owner",
+                    "provider"
+                  ]
+                },
+                "sign": {
+                  "enum": [
+                    "owner",
+                    "provider",
+                    "owner+provider-tag",
+                    "none"
+                  ]
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Message lines added at the end; {provider} becomes \"Name <email>\""
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "provider": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "const": "claude"
+            },
+            "bin": {
+              "type": "string",
+              "minLength": 1
+            },
+            "models": {
+              "$ref": "#/$defs/models"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "command"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "const": "command"
+            },
+            "name": {
+              "type": "string"
+            },
+            "command": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "resume": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "output": {
+              "enum": [
+                "text",
+                "json"
+              ]
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "result": {
+                  "type": "string"
+                },
+                "sessionId": {
+                  "type": "string"
+                },
+                "cost": {
+                  "type": "string"
+                },
+                "tokensIn": {
+                  "type": "string"
+                },
+                "tokensOut": {
+                  "type": "string"
+                },
+                "error": {
+                  "type": "string"
+                }
+              }
+            },
+            "models": {
+              "$ref": "#/$defs/models"
+            },
+            "usageLimit": {
+              "type": "string"
+            },
+            "subagents": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "models": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "strong": {
+          "type": "string",
+          "minLength": 1
+        },
+        "balanced": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fast": {
+          "type": "string",
+          "minLength": 1
+        },
+        "opus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sonnet": {
+          "type": "string",
+          "minLength": 1
+        },
+        "haiku": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

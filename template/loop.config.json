@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "project": "my-project",
+  "provider": {
+    "id": "claude",
+    "bin": "claude",
+    "models": {
+      "strong": "opus",
+      "balanced": "sonnet",
+      "fast": "haiku"
+    }
+  },
+  "repos": {
+    "primary": {
+      "name": "app"
+    },
+    "secondary": null
+  },
+  "git": {
+    "baseBranch": "main"
+  },
+  "milestones": [],
+  "models": {
+    "srpe": "strong",
+    "srpeEffort": "medium",
+    "task": "balanced",
+    "taskEffort": "medium"
+  },
+  "caps": {
+    "taskBudgetUsd": null,
+    "taskTimeoutMinutes": 240,
+    "runBudgetUsd": null,
+    "srpeBudgetUsd": null
+  },
+  "decisions": {
+    "laneRouter": {
+      "enabled": false,
+      "humanGate": true,
+      "minCasesToClose": 100,
+      "gateConsole": true,
+      "model": "jev-1.13.0",
+      "timeoutMs": 20000,
+      "maxRetries": 2,
+      "totalTimeoutMs": 60000,
+      "allowUnattendedNovel": false,
+      "shadowAfterCases": 10,
+      "gatePollSeconds": 15,
+      "laneFeedbackCases": 10
+    }
+  },
+  "records": {
+    "publish": "push",
+    "branch": "patternflow-records",
+    "remote": "origin",
+    "transcripts": "off"
+  },
+  "signing": {
+    "enabled": false,
+    "provider": {
+      "name": "Claude",
+      "email": "noreply@anthropic.com"
+    },
+    "kinds": {
+      "task": {
+        "author": "owner",
+        "sign": "owner",
+        "lines": [
+          "Generated with Claude Code"
+        ]
+      },
+      "spec": {
+        "author": "owner",
+        "sign": "owner+provider-tag",
+        "lines": [
+          "Co-authored-by: {provider}"
+        ]
+      },
+      "kit": {
+        "author": "provider",
+        "sign": "provider",
+        "lines": []
+      }
+    }
+  },
+  "done": {
+    "maxLines": 400,
+    "keep": 20,
+    "archiveAtMilestone": true
+  },
+  "usageLimitPollMinutes": 30,
+  "usageLimitMaxWaitMinutes": 480,
+  "maxAttemptsPerTask": 2,
+  "maxTasksPerRun": 50,
+  "events": {
+    "current": ".patternflow-ai-factory/state/events/current.ndjson",
+    "perRunDir": ".patternflow-ai-factory/state/events",
+    "perRunLedgerDir": ".patternflow-ai-factory/loop/journal"
+  },
+  "control": {
+    "dir": ".patternflow-ai-factory/state/control",
+    "pollMs": 1000
+  },
+  "alwaysAllow": [
+    ".patternflow-ai-factory/docs",
+    ".patternflow-ai-factory/checklists",
+    ".patternflow-ai-factory/context-packs",
+    ".patternflow-ai-factory/factory.config.json",
+    ".patternflow-ai-factory/templates",
+    ".patternflow-ai-factory/e2e",
+    ".claude/skills",
+    ".claude/agents",
+    "package.json",
+    ".patternflow-ai-factory/design",
+    ".patternflow-ai-factory/packs"
+  ]
+}

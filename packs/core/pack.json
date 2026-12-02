@@ -1,0 +1,1173 @@
+{
+  "id": "core",
+  "name": "Core blocks",
+  "version": "0.3.0",
+  "description": "The blocks a new project starts from: UI components, layouts, styles, and backend auth and CRUD with their security attached. Stack-neutral: each project builds them in its own stack.",
+  "layers": {
+    "authentication": {
+      "kind": "security",
+      "name": "Authentication",
+      "description": "Only a caller with a valid session or token gets through; anonymous requests are refused.",
+      "baseline": [
+        "auth",
+        "tokens"
+      ]
+    },
+    "authorization": {
+      "kind": "security",
+      "name": "Authorization",
+      "description": "Checks that the caller may perform the action on this record, not only that they are logged in.",
+      "baseline": [
+        "authorization"
+      ]
+    },
+    "csrf": {
+      "kind": "security",
+      "name": "CSRF protection",
+      "description": "A request that changes state must prove it comes from the application: a token tied to the session, checked with the request origin. Needed whenever the session travels in a cookie.",
+      "baseline": [
+        "auth",
+        "tokens"
+      ],
+      "options": {
+        "method": {
+          "type": "enum",
+          "description": "Synchronizer token stored with the session, or a double-submit cookie.",
+          "values": [
+            "synchronizer-token",
+            "double-submit-cookie"
+          ],
+          "default": "synchronizer-token"
+        }
+      }
+    },
+    "input-validation": {
+      "kind": "security",
+      "name": "Input validation",
+      "description": "Every input is validated and typed against a schema; unknown fields are rejected and queries are never built from raw input.",
+      "baseline": [
+        "injection"
+      ]
+    },
+    "output-shaping": {
+      "kind": "security",
+      "name": "Output shaping",
+      "description": "Responses carry only the fields the caller may see; passwords, tokens and internal fields never leave the server.",
+      "baseline": [
+        "output_shaping",
+        "secrets"
+      ]
+    },
+    "rate-limiting": {
+      "kind": "security",
+      "name": "Rate limiting",
+      "description": "Limits requests per caller and per address, so the endpoint cannot be flooded or brute-forced. Off while developing unless switched on; always on in production.",
+      "baseline": [
+        "abuse_controls"
+      ],
+      "options": {
+        "limit": {
+          "type": "enum",
+          "values": [
+            "strict",
+            "standard",
+            "relaxed"
+          ],
+          "default": "standard"
+        },
+        "in-development": {
+          "type": "boolean",
+          "description": "Also limit requests in local development (off by default so developers are not blocked).",
+          "default": false
+        }
+      }
+    },
+    "data-isolation": {
+      "kind": "security",
+      "name": "Data isolation",
+      "description": "Every query is scoped to the caller's account or organisation; one account never reads another's records.",
+      "baseline": [
+        "tenant_isolation"
+      ]
+    },
+    "audit-log": {
+      "kind": "security",
+      "name": "Audit log",
+      "description": "Records who changed or deleted what, and when.",
+      "baseline": [
+        "destructive"
+      ]
+    },
+    "pagination": {
+      "kind": "performance",
+      "name": "Pagination",
+      "description": "Lists are returned in pages, with a ceiling on the page size.",
+      "options": {
+        "page-size": {
+          "type": "enum",
+          "values": [
+            "20",
+            "50",
+            "100"
+          ],
+          "default": "20"
+        }
+      }
+    },
+    "cache": {
+      "kind": "performance",
+      "name": "Cache",
+      "description": "Reads are cached and writes invalidate them. In memory for one instance, or in a local Redis shared by instances.",
+      "options": {
+        "store": {
+          "type": "enum",
+          "values": [
+            "memory",
+            "redis"
+          ],
+          "default": "memory"
+        },
+        "ttl": {
+          "type": "enum",
+          "values": [
+            "30s",
+            "5m",
+            "1h"
+          ],
+          "default": "5m"
+        }
+      }
+    }
+  },
+  "blocks": [
+    {
+      "id": "button",
+      "group": "ui",
+      "level": "primitive",
+      "name": "Button",
+      "description": "An action button, with an optional icon.",
+      "tokens": [
+        "color",
+        "typography",
+        "border",
+        "spacing",
+        "icon"
+      ],
+      "options": {
+        "variant": {
+          "type": "enum",
+          "values": [
+            "primary",
+            "secondary",
+            "ghost",
+            "danger"
+          ],
+          "default": "primary"
+        },
+        "size": {
+          "type": "enum",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "md"
+        },
+        "icon": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    {
+      "id": "text-field",
+      "group": "ui",
+      "level": "primitive",
+      "name": "Text field",
+      "description": "A labelled input with helper text and an error message.",
+      "tokens": [
+        "color",
+        "typography",
+        "border",
+        "spacing"
+      ],
+      "options": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "text",
+            "email",
+            "password",
+            "number",
+            "textarea"
+          ],
+          "default": "text"
+        },
+        "helper-text": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    {
+      "id": "select",
+      "group": "ui",
+      "level": "primitive",
+      "name": "Select",
+      "description": "Choose one or several values from a list, optionally with search.",
+      "tokens": [
+        "color",
+        "typography",
+        "border",
+        "spacing",
+        "icon"
+      ],
+      "options": {
+        "multiple": {
+          "type": "boolean",
+          "default": false
+        },
+        "searchable": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    {
+      "id": "toggle",
+      "group": "ui",
+      "level": "primitive",
+      "name": "Checkbox and switch",
+      "description": "A yes or no choice, shown as a checkbox or a switch.",
+      "tokens": [
+        "color",
+        "border",
+        "spacing"
+      ],
+      "options": {
+        "style": {
+          "type": "enum",
+          "values": [
+            "checkbox",
+            "switch"
+          ],
+          "default": "checkbox"
+        }
+      }
+    },
+    {
+      "id": "date-picker",
+      "group": "ui",
+      "level": "primitive",
+      "name": "Date picker",
+      "description": "Pick a date, or a range of dates.",
+      "tokens": [
+        "color",
+        "typography",
+        "border",
+        "spacing",
+        "icon"
+      ],
+      "options": {
+        "range": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    {
+      "id": "form",
+      "group": "ui",
+      "level": "composite",
+      "name": "Form",
+      "description": "Fields with validation, a submit button, and server field errors shown on the right field.",
+      "uses": [
+        "text-field",
+        "select",
+        "toggle",
+        "date-picker",
+        "button"
+      ],
+      "tokens": [
+        "color",
+        "typography",
+        "spacing"
+      ],
+      "options": {
+        "layout": {
+          "type": "enum",
+          "values": [
+            "single-column",
+            "two-column"
+          ],
+          "default": "single-column"
+        },
+        "validate": {
+          "type": "enum",
+          "values": [
+            "on-blur",
+            "on-submit"
+          ],
+          "default": "on-blur"
+        },
+        "server-errors": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    {
+      "id": "filters",
+      "group": "ui",
+      "level": "composite",
+      "name": "Filters",
+      "description": "Search and filter controls for a list, with a reset action.",
+      "uses": [
+        "text-field",
+        "select",
+        "date-picker",
+        "button"
+      ],
+      "tokens": [
+        "color",
+        "spacing"
+      ],
+      "options": {
+        "position": {
+          "type": "enum",
+          "values": [
+            "toolbar",
+            "side-panel"
+          ],
+          "default": "toolbar"
+        }
+      }
+    },
+    {
+      "id": "data-table",
+      "group": "ui",
+      "level": "composite",
+      "name": "Data table",
+      "description": "A list of records with sorting, paging, filters and row actions.",
+      "uses": [
+        "filters",
+        "button"
+      ],
+      "tokens": [
+        "color",
+        "typography",
+        "border",
+        "line",
+        "spacing",
+        "icon"
+      ],
+      "options": {
+        "paging": {
+          "type": "enum",
+          "values": [
+            "server",
+            "client"
+          ],
+          "default": "server"
+        },
+        "sorting": {
+          "type": "boolean",
+          "default": true
+        },
+        "selection": {
+          "type": "boolean",
+          "default": false
+        },
+        "row-actions": {
+          "type": "boolean",
+          "default": true
+        },
+        "density": {
+          "type": "enum",
+          "values": [
+            "compact",
+            "comfortable"
+          ],
+          "default": "comfortable"
+        }
+      }
+    },
+    {
+      "id": "dialog",
+      "group": "ui",
+      "level": "primitive",
+      "name": "Dialog",
+      "description": "A modal window for a confirmation or a short message.",
+      "tokens": [
+        "color",
+        "typography",
+        "border",
+        "spacing",
+        "shadow"
+      ],
+      "options": {
+        "purpose": {
+          "type": "enum",
+          "values": [
+            "confirm",
+            "info"
+          ],
+          "default": "confirm"
+        }
+      }
+    },
+    {
+      "id": "drawer",
+      "group": "ui",
+      "level": "composite",
+      "name": "Drawer",
+      "description": "A side panel that holds a form to create or edit a record.",
+      "uses": [
+        "form",
+        "button"
+      ],
+      "tokens": [
+        "color",
+        "spacing",
+        "shadow"
+      ],
+      "options": {
+        "side": {
+          "type": "enum",
+          "values": [
+            "right",
+            "left"
+          ],
+          "default": "right"
+        },
+        "width": {
+          "type": "enum",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "md"
+        }
+      }
+    },
+    {
+      "id": "toast",
+      "group": "ui",
+      "level": "primitive",
+      "name": "Toast",
+      "description": "A short notice that confirms an action or reports an error.",
+      "tokens": [
+        "color",
+        "typography",
+        "border",
+        "spacing",
+        "shadow",
+        "icon"
+      ],
+      "options": {
+        "position": {
+          "type": "enum",
+          "values": [
+            "top-right",
+            "bottom-right",
+            "bottom-center"
+          ],
+          "default": "bottom-right"
+        }
+      }
+    },
+    {
+      "id": "navigation",
+      "group": "ui",
+      "level": "primitive",
+      "name": "Navigation",
+      "description": "The main menu of the application: items with icons, groups and the active item.",
+      "tokens": [
+        "color",
+        "typography",
+        "spacing",
+        "icon"
+      ],
+      "options": {
+        "groups": {
+          "type": "boolean",
+          "default": true
+        },
+        "badges": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    {
+      "id": "auth-layout",
+      "group": "layout",
+      "level": "composite",
+      "name": "Sign-in page",
+      "description": "The sign-in page: one column with the form on a background, or two columns with the form on one side and an image on the other.",
+      "uses": [
+        "form",
+        "button"
+      ],
+      "tokens": [
+        "color",
+        "typography",
+        "spacing",
+        "border",
+        "shadow"
+      ],
+      "options": {
+        "columns": {
+          "type": "enum",
+          "values": [
+            "one",
+            "two"
+          ],
+          "default": "one"
+        },
+        "background": {
+          "type": "enum",
+          "values": [
+            "color",
+            "image"
+          ],
+          "default": "color",
+          "description": "One column: what is behind the form."
+        },
+        "image-side": {
+          "type": "enum",
+          "values": [
+            "left",
+            "right"
+          ],
+          "default": "right",
+          "description": "Two columns: which side holds the image."
+        },
+        "direction": {
+          "type": "enum",
+          "values": [
+            "ltr",
+            "rtl"
+          ],
+          "default": "ltr",
+          "description": "Text direction, for languages written right to left such as Arabic or Hebrew. It changes the text only; where the sidebar or the image sits is set by its own option."
+        }
+      }
+    },
+    {
+      "id": "console-shell",
+      "group": "layout",
+      "level": "composite",
+      "name": "Console shell",
+      "description": "The frame of the application: sidebar, top bar and content area, and how they behave on scroll.",
+      "uses": [
+        "navigation"
+      ],
+      "tokens": [
+        "color",
+        "typography",
+        "spacing",
+        "line",
+        "shadow",
+        "icon"
+      ],
+      "options": {
+        "sidebar": {
+          "type": "enum",
+          "values": [
+            "left",
+            "right",
+            "none"
+          ],
+          "default": "left"
+        },
+        "sidebar-mode": {
+          "type": "enum",
+          "values": [
+            "docked",
+            "floating",
+            "auto-hide"
+          ],
+          "default": "docked",
+          "description": "Docked takes its own space; floating sits over the content; auto-hide shows on hover or tap."
+        },
+        "sidebar-collapsible": {
+          "type": "boolean",
+          "default": true,
+          "description": "Collapses to a rail of icons."
+        },
+        "top-bar": {
+          "type": "enum",
+          "values": [
+            "fixed",
+            "floating",
+            "none"
+          ],
+          "default": "fixed",
+          "description": "Fixed spans the width; floating is a detached bar with a margin."
+        },
+        "top-bar-scroll": {
+          "type": "enum",
+          "values": [
+            "sticky",
+            "auto-hide",
+            "scrolls-away"
+          ],
+          "default": "sticky",
+          "description": "Auto-hide hides the bar when scrolling down and shows it when scrolling up."
+        },
+        "content-width": {
+          "type": "enum",
+          "values": [
+            "full",
+            "contained"
+          ],
+          "default": "contained"
+        },
+        "breadcrumbs": {
+          "type": "boolean",
+          "default": true
+        },
+        "footer": {
+          "type": "boolean",
+          "default": false
+        },
+        "direction": {
+          "type": "enum",
+          "values": [
+            "ltr",
+            "rtl"
+          ],
+          "default": "ltr",
+          "description": "Text direction, for languages written right to left such as Arabic or Hebrew. It changes the text only; where the sidebar or the image sits is set by its own option."
+        }
+      }
+    },
+    {
+      "id": "settings-layout",
+      "group": "layout",
+      "level": "composite",
+      "name": "Settings page",
+      "description": "Settings split into sections, with the section list on the side or as tabs.",
+      "uses": [
+        "form",
+        "button"
+      ],
+      "tokens": [
+        "color",
+        "typography",
+        "spacing",
+        "line"
+      ],
+      "options": {
+        "sections": {
+          "type": "enum",
+          "values": [
+            "side-list",
+            "tabs"
+          ],
+          "default": "side-list"
+        },
+        "direction": {
+          "type": "enum",
+          "values": [
+            "ltr",
+            "rtl"
+          ],
+          "default": "ltr",
+          "description": "Text direction, for languages written right to left such as Arabic or Hebrew. It changes the text only; where the sidebar or the image sits is set by its own option."
+        }
+      }
+    },
+    {
+      "id": "list-detail",
+      "group": "layout",
+      "level": "composite",
+      "name": "List and detail",
+      "description": "A list of records with the selected one shown beside it or in a drawer.",
+      "uses": [
+        "data-table",
+        "drawer"
+      ],
+      "tokens": [
+        "color",
+        "typography",
+        "spacing",
+        "line",
+        "shadow"
+      ],
+      "options": {
+        "detail": {
+          "type": "enum",
+          "values": [
+            "side-pane",
+            "drawer"
+          ],
+          "default": "side-pane"
+        },
+        "direction": {
+          "type": "enum",
+          "values": [
+            "ltr",
+            "rtl"
+          ],
+          "default": "ltr",
+          "description": "Text direction, for languages written right to left such as Arabic or Hebrew. It changes the text only; where the sidebar or the image sits is set by its own option."
+        }
+      }
+    },
+    {
+      "id": "error-pages",
+      "group": "layout",
+      "level": "composite",
+      "name": "Error pages",
+      "description": "Pages for not found (404), no access (403) and server error (500), with a way back.",
+      "uses": [
+        "button"
+      ],
+      "tokens": [
+        "color",
+        "typography",
+        "spacing"
+      ],
+      "options": {
+        "pages": {
+          "type": "multi",
+          "values": [
+            "404",
+            "403",
+            "500"
+          ],
+          "default": [
+            "404",
+            "403",
+            "500"
+          ]
+        },
+        "style": {
+          "type": "enum",
+          "values": [
+            "plain",
+            "illustration"
+          ],
+          "default": "plain"
+        },
+        "direction": {
+          "type": "enum",
+          "values": [
+            "ltr",
+            "rtl"
+          ],
+          "default": "ltr",
+          "description": "Text direction, for languages written right to left such as Arabic or Hebrew. It changes the text only; where the sidebar or the image sits is set by its own option."
+        }
+      }
+    },
+    {
+      "id": "typography",
+      "group": "style",
+      "level": "primitive",
+      "name": "Text",
+      "description": "Font families, sizes, weights and line heights.",
+      "tokens": [
+        "typography"
+      ]
+    },
+    {
+      "id": "colors",
+      "group": "style",
+      "level": "primitive",
+      "name": "Colours",
+      "description": "The colour roles of the light and dark themes: text, primary, success, warning, danger, info.",
+      "tokens": [
+        "color"
+      ]
+    },
+    {
+      "id": "backgrounds",
+      "group": "style",
+      "level": "primitive",
+      "name": "Backgrounds",
+      "description": "The page background and the surfaces cards and panels sit on.",
+      "tokens": [
+        "color"
+      ]
+    },
+    {
+      "id": "borders",
+      "group": "style",
+      "level": "primitive",
+      "name": "Borders",
+      "description": "Border widths and corner radius.",
+      "tokens": [
+        "border",
+        "color"
+      ]
+    },
+    {
+      "id": "lines",
+      "group": "style",
+      "level": "primitive",
+      "name": "Lines and separators",
+      "description": "Separator width, style and colour.",
+      "tokens": [
+        "line",
+        "color"
+      ]
+    },
+    {
+      "id": "spacing",
+      "group": "style",
+      "level": "primitive",
+      "name": "Spacing",
+      "description": "The spacing scale used for padding and gaps.",
+      "tokens": [
+        "spacing"
+      ]
+    },
+    {
+      "id": "shadows",
+      "group": "style",
+      "level": "primitive",
+      "name": "Shadows",
+      "description": "Elevation for dialogs, drawers and toasts.",
+      "tokens": [
+        "shadow"
+      ]
+    },
+    {
+      "id": "icons",
+      "group": "style",
+      "level": "primitive",
+      "name": "Icons",
+      "description": "The icon library, its style and the default size. Open-source libraries only; Material Icons (MUI) by default.",
+      "tokens": [
+        "icon"
+      ],
+      "options": {
+        "library": {
+          "type": "enum",
+          "values": [
+            "mui",
+            "lucide",
+            "heroicons",
+            "tabler",
+            "phosphor",
+            "bootstrap",
+            "iconoir",
+            "radix"
+          ],
+          "default": "mui"
+        }
+      }
+    },
+    {
+      "id": "auth-login",
+      "group": "backend",
+      "level": "primitive",
+      "name": "Login",
+      "description": "A public endpoint that exchanges credentials for a session.",
+      "options": {
+        "method": {
+          "type": "enum",
+          "values": [
+            "email-password",
+            "username-password",
+            "phone-code"
+          ],
+          "default": "email-password"
+        },
+        "session": {
+          "type": "enum",
+          "values": [
+            "jwt",
+            "cookie"
+          ],
+          "default": "jwt"
+        }
+      },
+      "layers": {
+        "input-validation": {
+          "default": true
+        },
+        "csrf": {
+          "default": true
+        },
+        "rate-limiting": {
+          "default": true
+        },
+        "output-shaping": {
+          "default": true
+        },
+        "audit-log": {
+          "default": true
+        }
+      }
+    },
+    {
+      "id": "auth-session",
+      "group": "backend",
+      "level": "primitive",
+      "name": "Session refresh and logout",
+      "description": "Renews a session and ends it.",
+      "options": {
+        "rotate-refresh-token": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "layers": {
+        "authentication": {
+          "default": true
+        },
+        "csrf": {
+          "default": true
+        },
+        "rate-limiting": {
+          "default": true
+        },
+        "audit-log": {
+          "default": true
+        }
+      }
+    },
+    {
+      "id": "auth-password-reset",
+      "group": "backend",
+      "level": "primitive",
+      "name": "Password reset",
+      "description": "Requests a reset code and sets a new password with it.",
+      "options": {
+        "channel": {
+          "type": "enum",
+          "values": [
+            "email",
+            "sms"
+          ],
+          "default": "email"
+        }
+      },
+      "layers": {
+        "input-validation": {
+          "default": true
+        },
+        "csrf": {
+          "default": true
+        },
+        "rate-limiting": {
+          "default": true
+        },
+        "output-shaping": {
+          "default": true
+        },
+        "audit-log": {
+          "default": true
+        }
+      }
+    },
+    {
+      "id": "auth-current-user",
+      "group": "backend",
+      "level": "primitive",
+      "name": "Current user",
+      "description": "Returns the logged-in user and their permissions.",
+      "layers": {
+        "authentication": {
+          "default": true
+        },
+        "output-shaping": {
+          "default": true
+        },
+        "cache": {
+          "default": false
+        }
+      }
+    },
+    {
+      "id": "auth",
+      "group": "backend",
+      "level": "composite",
+      "name": "Auth",
+      "description": "Login, session refresh and logout, password reset, the current user and route protection, together.",
+      "uses": [
+        "auth-login",
+        "auth-session",
+        "auth-password-reset",
+        "auth-current-user",
+        "route-protection"
+      ]
+    },
+    {
+      "id": "crud-resource",
+      "group": "backend",
+      "level": "primitive",
+      "name": "Private CRUD resource",
+      "description": "List, read, create, update and delete records of one model, for logged-in users only.",
+      "options": {
+        "operations": {
+          "type": "multi",
+          "values": [
+            "list",
+            "get",
+            "create",
+            "update",
+            "delete"
+          ],
+          "default": [
+            "list",
+            "get",
+            "create",
+            "update",
+            "delete"
+          ]
+        },
+        "delete": {
+          "type": "enum",
+          "values": [
+            "soft",
+            "hard"
+          ],
+          "default": "soft"
+        },
+        "ids": {
+          "type": "enum",
+          "values": [
+            "uuid",
+            "integer"
+          ],
+          "default": "uuid"
+        }
+      },
+      "layers": {
+        "authentication": {
+          "default": true
+        },
+        "authorization": {
+          "default": true
+        },
+        "csrf": {
+          "default": true
+        },
+        "input-validation": {
+          "default": true
+        },
+        "output-shaping": {
+          "default": true
+        },
+        "rate-limiting": {
+          "default": true
+        },
+        "data-isolation": {
+          "default": true
+        },
+        "audit-log": {
+          "default": true
+        },
+        "pagination": {
+          "default": true
+        },
+        "cache": {
+          "default": false
+        }
+      }
+    },
+    {
+      "id": "route-protection",
+      "group": "backend",
+      "level": "primitive",
+      "name": "Route protection",
+      "description": "A middleware in front of every route: a route is protected unless it is marked public, and the caller's role is checked before the handler runs.",
+      "options": {
+        "default": {
+          "type": "enum",
+          "description": "What an unmarked route is.",
+          "values": [
+            "protected",
+            "public"
+          ],
+          "default": "protected"
+        },
+        "roles": {
+          "type": "boolean",
+          "description": "Routes may require a role or permission.",
+          "default": true
+        }
+      },
+      "layers": {
+        "authentication": {
+          "default": true
+        },
+        "authorization": {
+          "default": true
+        },
+        "audit-log": {
+          "default": true
+        }
+      }
+    },
+    {
+      "id": "api-proxy",
+      "group": "backend",
+      "level": "primitive",
+      "name": "API proxy",
+      "description": "A server-side proxy between the frontend and the backend or third-party APIs: the browser talks to one origin, and keys and internal addresses stay on the server.",
+      "options": {
+        "target": {
+          "type": "enum",
+          "description": "What the proxy forwards to.",
+          "values": [
+            "backend",
+            "third-party",
+            "both"
+          ],
+          "default": "backend"
+        },
+        "forward-headers": {
+          "type": "enum",
+          "description": "Which request headers reach the target.",
+          "values": [
+            "allow-list",
+            "all-but-cookies"
+          ],
+          "default": "allow-list"
+        }
+      },
+      "layers": {
+        "authentication": {
+          "default": true
+        },
+        "csrf": {
+          "default": true
+        },
+        "input-validation": {
+          "default": true
+        },
+        "output-shaping": {
+          "default": true
+        },
+        "rate-limiting": {
+          "default": true
+        },
+        "cache": {
+          "default": false
+        }
+      }
+    },
+    {
+      "id": "health-check",
+      "group": "backend",
+      "level": "primitive",
+      "name": "Health check",
+      "description": "A public endpoint that reports whether the service and its dependencies are up.",
+      "layers": {
+        "rate-limiting": {
+          "default": true
+        },
+        "output-shaping": {
+          "default": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/neimatos/patternflow/security/advisories/new
+    about: Privately, never in a public issue (SECURITY.md).
+  - name: Questions
+    url: https://github.com/neimatos/patternflow/blob/main/docs/faq.md
+    about: Read the FAQ and the troubleshooting guide first.

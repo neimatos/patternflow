@@ -1,0 +1,72 @@
+{
+  "name": "@patternflow/cli",
+  "version": "0.1.0",
+  "description": "The pattern-driven AI Software Factory. Agents build by copying what already works: Claude Code by default, any coding CLI as a setting.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "patternflow": "bin/patternflow.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "files": [
+    "bin",
+    "engine",
+    "!engine/**/test",
+    "schemas",
+    "packs",
+    "server",
+    "skills",
+    "cloud-skills",
+    "template",
+    "docs",
+    ".claude-plugin",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "CODE_OF_CONDUCT.md",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md",
+    "README.pt-BR.md",
+    "SECURITY.md",
+    "examples"
+  ],
+  "scripts": {
+    "test": "node scripts/test.mjs",
+    "test:coverage": "node scripts/test.mjs --coverage",
+    "lint": "node scripts/lint.mjs && eslint .",
+    "check": "node bin/patternflow.mjs --help && node engine/run.mjs --help && node bin/patternflow.mjs packs validate",
+    "demo": "node scripts/demo.mjs",
+    "smoke:live": "node scripts/live-smoke.mjs",
+    "smoke:plugin": "node scripts/plugin-smoke.mjs"
+  },
+  "keywords": [
+    "claude-code",
+    "coding-agents",
+    "agents",
+    "agentic-workflow",
+    "patterns",
+    "plugin",
+    "automation"
+  ],
+  "optionalDependencies": {
+    "@typesafe-ai/sdk": "^0.7.0",
+    "yaml": "^2.5.0"
+  },
+  "devDependencies": {
+    "eslint": "10.16.0",
+    "globals": "17.14.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/neimatos/patternflow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/neimatos/patternflow/issues"
+  },
+  "homepage": "https://github.com/neimatos/patternflow#readme"
+}

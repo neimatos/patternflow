@@ -1,0 +1,13 @@
+{
+  "name": "patternflow",
+  "owner": {
+    "name": "PatternFlow contributors"
+  },
+  "plugins": [
+    {
+      "name": "patternflow",
+      "description": "The pattern-driven AI Software Factory. Agents build by copying what already works: Claude Code by default, any coding CLI as a setting.",
+      "source": "./"
+    }
+  ]
+}

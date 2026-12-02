@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PatternFlow</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0a0d16; --panel: #111523; --line: #232a40; --text: #eef1fb; --muted: #8d96b3;
+  --accent: #46e0d4; --ok: #3ddc97; --warn: #f5b74f; --bad: #ff6b8a; --chip: #1a2035;
+  --brand: linear-gradient(120deg, #7b5cff 0%, #4f7cff 50%, #3fe0d0 100%);
+  --on-brand: #ffffff;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --p1: #8b6cff; --p2: #c084fc; --p3: #5b7cfa; --p4: #38bdf8; --p5: #2dd4bf; --p6: #a3acc8;
+  --grid: #1b2133; --axis: #2f3852;
+}
+:root[data-theme="light"] {
+  --p1: #6d4fe8; --p2: #a855f7; --p3: #3b63e8; --p4: #0284c7; --p5: #0d9488; --p6: #64748b;
+  --grid: #eceef7; --axis: #c7cce0;
+  color-scheme: light;
+  --bg: #f5f6fb; --panel: #ffffff; --line: #e1e4f0; --text: #141a2e; --muted: #5d6685;
+  --accent: #5b4fe0; --ok: #0f9f6e; --warn: #b26a00; --bad: #d0315a; --chip: #eef0fa;
+  --brand: linear-gradient(120deg, #6d4fe8 0%, #3b63e8 55%, #0e9fb4 100%);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+header h1 { margin: 0; line-height: 0; }
+header h1 img { height: 38px; width: auto; }
+header h1 .logo-light, :root[data-theme="light"] header h1 .logo-dark { display: none; }
+:root[data-theme="light"] header h1 .logo-light { display: inline; }
+.repo { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); }
+.repo:hover { color: var(--accent); border-color: var(--accent); }
+.ico { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+header .actions button { display: inline-flex; align-items: center; gap: 6px; }
+button.icon-only { padding: 6px 8px; }
+button.lang { position: relative; padding: 6px 8px; }
+button.lang sub { position: absolute; right: 2px; bottom: 1px; font: 700 8px var(--mono); color: var(--accent); }
+nav .help { margin-left: auto; align-self: center; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); margin-bottom: 4px; }
+nav .help:hover { color: var(--accent); border-color: var(--accent); }
+#docs { position: fixed; top: var(--docs-top, 0); right: 0; bottom: 0; width: min(760px, 100vw); z-index: 20; background: var(--panel); border-left: 1px solid var(--line); box-shadow: -12px 0 40px rgba(0,0,0,.35); display: flex; flex-direction: column; }
+#docs[hidden] { display: none; }
+#docs .dh { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+#docs .dh h3 { margin: 0; font-size: 15px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#docs .dh a, #docs .dh button { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; }
+#docs .rel { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+#docs .rel button { font-size: 12px; padding: 4px 9px; }
+#docs .rel button.on { border-color: var(--accent); color: var(--accent); }
+#docs .db { overflow: auto; padding: 4px 22px 40px; flex: 1; }
+.md { line-height: 1.6; font-size: 14px; overflow-wrap: anywhere; }
+.md h1, .md h2, .md h3, .md h4 { line-height: 1.3; margin: 1.4em 0 .5em; }
+.md h1 { font-size: 22px; } .md h2 { font-size: 18px; border-bottom: 1px solid var(--line); padding-bottom: 4px; } .md h3 { font-size: 15px; } .md h4 { font-size: 14px; }
+.md a { color: var(--accent); }
+.md code { font: 12.5px var(--mono); background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+.md pre { background: var(--chip); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; overflow: auto; }
+.md pre code { background: none; padding: 0; }
+.md table { border-collapse: collapse; margin: 10px 0; display: block; overflow-x: auto; }
+.md th, .md td { border: 1px solid var(--line); padding: 5px 9px; text-align: left; vertical-align: top; }
+.md th { background: var(--chip); }
+.md blockquote { margin: 10px 0; padding: 4px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+.md hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
+.md img { max-width: 100%; vertical-align: middle; }
+.md .center { text-align: center; }
+.md .badge { display: inline-block; font-size: 11px; padding: 1px 7px; margin: 2px 0; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); }
+.md a:has(.badge) { text-decoration: none; }
+.md ul, .md ol { padding-left: 22px; }
+.dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.dlist { display: flex; flex-direction: column; padding: 0 14px 4px; }
+.dlist button { display: flex; justify-content: space-between; gap: 10px; text-align: left; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; padding: 9px 2px; }
+.dlist button:first-child { border-top: 0; }
+.dlist button:hover b { color: var(--accent); }
+.dlist button span { color: var(--muted); font: 11px var(--mono); }
+.card h2 .ico, .bgroup h2 .ico { color: var(--accent); margin-right: 8px; width: 17px; height: 17px; vertical-align: -3px; }
+.repo svg { width: 18px; height: 18px; fill: currentColor; }
+header .meta { color: var(--muted); font-size: 13px; }
+header .actions { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--brand); border-color: transparent; color: var(--on-brand, #fff); font-weight: 600; }
+button.danger { color: var(--bad); }
+button:disabled { opacity: .5; cursor: default; }
+nav { display: flex; gap: 4px; padding: 8px 16px 0; overflow-x: auto; border-bottom: 1px solid var(--line); background: var(--panel); }
+nav button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--muted); padding: 8px 10px; white-space: nowrap; }
+nav button.on { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+main { padding: 16px; max-width: 1200px; margin: 0 auto; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--chip); font-size: 12px; white-space: nowrap; }
+.pill.ok { color: var(--ok); } .pill.warn { color: var(--warn); } .pill.bad { color: var(--bad); } .pill.live { color: var(--accent); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.tile b { display: block; font-size: 20px; } .tile span { color: var(--muted); font-size: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 14px; overflow: hidden; }
+.card > h2 { font-size: 14px; margin: 0; padding: 10px 12px; border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.card > .body { padding: 10px 12px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--chip); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mono { font-family: var(--mono); font-size: 12px; }
+.muted { color: var(--muted); }
+.bar { height: 6px; background: var(--chip); border-radius: 3px; min-width: 60px; }
+.bar i { display: block; height: 100%; border-radius: 3px; background: var(--bad); }
+details { border-top: 1px solid var(--line); }
+details:first-child { border-top: 0; }
+details.out { border: 0; margin: 0 0 4px 72px; } details.out > summary { padding: 0; font-size: 12px; }
+summary { padding: 9px 12px; cursor: pointer; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; color: var(--muted); width: 10px; }
+details[open] > summary::before { content: "-"; }
+.session { margin: 0 12px 10px 30px; border-left: 2px solid var(--line); padding-left: 12px; }
+.session h4 { margin: 8px 0 4px; font-size: 13px; font-weight: 600; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ev { display: grid; grid-template-columns: 64px 210px 1fr; gap: 8px; font-size: 12px; padding: 2px 0; }
+.ev .k { font-family: var(--mono); } .ev .t { color: var(--muted); font-family: var(--mono); }
+.ev.bad .k { color: var(--bad); } .ev.ok .k { color: var(--ok); } .ev.warn .k { color: var(--warn); }
+.ev .d { overflow-wrap: anywhere; }
+pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 var(--mono); }
+textarea, select, input { font: inherit; width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.row > * { flex: 0 0 auto; width: auto; } .row .grow { flex: 1 1 240px; }
+#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 8px 14px; border-radius: 6px; display: none; max-width: 90vw; }
+.empty { color: var(--muted); padding: 18px 12px; }
+.chart { overflow-x: auto; }
+.chart svg { display: block; max-width: none; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .axis, .chart .ref { stroke: var(--axis); stroke-width: 1; }
+.chart .tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .tick.strong { fill: var(--text); }
+.chart .rowlabel { fill: var(--text); font: 12px var(--mono); }
+.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .dot { stroke: var(--panel); stroke-width: 2; }
+.chart .hit { fill: transparent; cursor: pointer; outline: none; }
+.chart .hit:hover, .chart .hit:focus-visible { fill: var(--text); fill-opacity: .05; }
+.chart .bar { outline: none; }
+.chart .bar:hover, .chart .bar:focus-visible { filter: brightness(1.25); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; font-size: 12px; }
+.lgd.muted { color: var(--muted); }
+.lgd { display: inline-flex; align-items: center; gap: 6px; color: var(--text); border: 0; background: none; padding: 2px 4px; font-size: 12px; }
+button.lgd[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
+button.lgd[aria-pressed="false"] .key { opacity: .3; }
+.key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.key.line { width: 14px; height: 3px; border-radius: 2px; }
+.tableview { margin-top: 8px; } .note { margin-top: 8px; font-size: 12px; }
+#tip { position: absolute; display: none; z-index: 5; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.35); max-width: 320px; }
+#tip .tt { font: 600 12px var(--mono); margin-bottom: 6px; overflow-wrap: anywhere; }
+#tip .tr { display: flex; align-items: center; gap: 6px; line-height: 1.6; } #tip .tr b { min-width: 58px; font-variant-numeric: tabular-nums; } #tip .tr span { color: var(--muted); }
+#tip .tn { color: var(--muted); margin-top: 6px; border-top: 1px solid var(--line); padding-top: 6px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.proj { cursor: pointer; padding: 12px; }
+.proj:hover { border-color: var(--accent); }
+.proj h3 { margin: 0 0 4px; font-size: 15px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.proj .path { color: var(--muted); font: 12px var(--mono); overflow-wrap: anywhere; margin-bottom: 8px; }
+.node { border-left: 2px solid var(--line); margin: 6px 0 6px 10px; padding-left: 12px; }
+.node > summary { padding: 6px 0; }
+.cat { display: inline-block; min-width: 54px; font: 11px var(--mono); color: var(--muted); }
+.cat.cmd { color: var(--accent); } .cat.write { color: var(--warn); } .cat.agent { color: var(--ok); } .cat.err { color: var(--bad); }
+header select { width: auto; max-width: 220px; }
+.boxbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 12px; }
+.boxbar input[type=search] { width: auto; flex: 1 1 220px; max-width: 360px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 5px 10px; background: var(--panel); color: var(--muted); }
+.seg button.on { background: var(--chip); color: var(--text); font-weight: 600; }
+.stackrow { display: grid; grid-template-columns: 90px 1fr; gap: 4px 12px; font-size: 13px; }
+.bgroup { margin: 18px 0 8px; display: flex; align-items: baseline; gap: 8px; }
+.bgroup h2 { font-size: 15px; margin: 0; }
+.bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.bcard { cursor: pointer; margin: 0; display: flex; flex-direction: column; }
+.bcard:hover, .bcard:focus-visible { border-color: var(--accent); outline: none; }
+.bcard .bmeta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 12px 0; }
+.bcard .bmeta b { font-size: 14px; margin-right: auto; }
+.bcard .bdesc { margin: 6px 12px 12px; color: var(--muted); font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bcard .layers { margin: -4px 12px 12px; display: flex; flex-wrap: wrap; gap: 4px; }
+.bx { background: var(--b-background, #fff); color: var(--b-text, #111); font-family: var(--b-font, system-ui, sans-serif); font-size: var(--b-fs-sm, 14px); line-height: 1.35; }
+.bx-stage { height: 128px; padding: 12px; overflow: hidden; border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; position: relative; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.bx-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.bx-btn { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 var(--b-sp-3, 12px); border-radius: var(--b-r-md, 8px); font-size: var(--b-fs-xs, 12px); font-weight: var(--b-fw-semibold, 600); border: var(--b-bw-thin, 1px) solid transparent; white-space: nowrap; }
+.bx-btn.primary { background: var(--b-primary, #2f5fd0); color: var(--b-primary-contrast, #fff); }
+.bx-btn.secondary { background: var(--b-surface, #f6f7f9); color: var(--b-text, #111); border-color: var(--b-border, #ddd); }
+.bx-btn.ghost { background: transparent; color: var(--b-primary, #2f5fd0); }
+.bx-btn.danger { background: var(--b-danger, #b42318); color: var(--b-background, #fff); }
+.bx-label { font-size: 11px; color: var(--b-text-muted, #666); margin-bottom: 2px; }
+.bx-field { height: 24px; padding: 0 8px; border: var(--b-bw-thin, 1px) solid var(--b-border, #ddd); border-radius: var(--b-r-sm, 4px); background: var(--b-background, #fff); color: var(--b-text, #111); display: flex; align-items: center; justify-content: space-between; font-size: var(--b-fs-xs, 12px); gap: 6px; min-width: 0; }
+.bx-field .ph { color: var(--b-text-muted, #666); }
+.bx-field.focus { border-color: var(--b-primary, #2f5fd0); box-shadow: 0 0 0 2px color-mix(in srgb, var(--b-primary, #2f5fd0) 25%, transparent); }
+.bx-help { font-size: 10px; color: var(--b-text-muted, #666); margin-top: 2px; }
+.bx-check { width: 14px; height: 14px; border-radius: 3px; background: var(--b-primary, #2f5fd0); color: var(--b-primary-contrast, #fff); font-size: 10px; display: inline-flex; align-items: center; justify-content: center; }
+.bx-switch { width: 28px; height: 16px; border-radius: 999px; background: var(--b-primary, #2f5fd0); position: relative; }
+.bx-switch::after { content: ""; position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--b-primary-contrast, #fff); }
+.bx-switch.off { background: var(--b-border, #ccc); } .bx-switch.off::after { right: auto; left: 2px; }
+.bx-table { border: var(--b-bw-thin, 1px) solid var(--b-border, #ddd); border-radius: var(--b-r-md, 8px); overflow: hidden; font-size: 11px; }
+.bx-table div { display: grid; grid-template-columns: 1.4fr 1fr 0.7fr; gap: 6px; padding: 4px 8px; border-top: var(--b-sep-w, 1px) var(--b-sep-style, solid) var(--b-separator, #eee); }
+.bx-table div:first-child { border-top: 0; background: var(--b-surface, #f6f7f9); color: var(--b-text-muted, #666); font-weight: var(--b-fw-semibold, 600); }
+.bx-surface { background: var(--b-surface, #f6f7f9); border: var(--b-bw-thin, 1px) solid var(--b-border, #ddd); border-radius: var(--b-r-md, 8px); padding: 8px; }
+.bx-raised { background: var(--b-background, #fff); border-radius: var(--b-r-lg, 12px); box-shadow: var(--b-shadow-md, 0 4px 12px #0003); padding: 10px; border: var(--b-bw-thin, 1px) solid var(--b-border, #ddd); }
+.bx-backdrop { position: absolute; inset: 0; background: color-mix(in srgb, var(--b-text, #000) 18%, transparent); }
+.bx-sep { border-top: var(--b-sep-w, 1px) var(--b-sep-style, solid) var(--b-separator, #eee); }
+.bx-nav { display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
+.bx-nav span { padding: 3px 8px; border-radius: var(--b-r-sm, 4px); color: var(--b-text-muted, #666); }
+.bx-nav span.on { background: color-mix(in srgb, var(--b-primary, #2f5fd0) 14%, transparent); color: var(--b-primary, #2f5fd0); font-weight: 600; }
+.bx-sw { width: 22px; height: 22px; border-radius: var(--b-r-sm, 4px); border: 1px solid var(--b-border, #ddd); }
+.bx-api { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; display: grid; grid-template-columns: 46px 1fr; gap: 3px 8px; }
+.bx-api .m { font-weight: 700; color: var(--b-primary, #2f5fd0); }
+.bx-api .m.del { color: var(--b-danger, #b42318); } .bx-api .m.post { color: var(--b-success, #1a7f4b); }
+.bx-chip { font-size: 11px; padding: 3px 8px; border: 1px solid var(--b-border, #ddd); border-radius: var(--b-r-sm, 4px); background: var(--b-surface, #f6f7f9); white-space: nowrap; }
+.bpanel { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100vw); background: var(--panel); border-left: 1px solid var(--line); z-index: 20; overflow-y: auto; box-shadow: -12px 0 30px rgba(0,0,0,.35); }
+.bpanel .bhead { position: sticky; top: 0; background: var(--panel); border-bottom: 1px solid var(--line); padding: 12px 14px; display: flex; gap: 8px; align-items: center; }
+.bpanel .bhead b { font-size: 16px; margin-right: auto; }
+.bpanel section { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.bpanel h3 { font-size: 13px; margin: 0 0 8px; color: var(--muted); font-weight: 600; text-transform: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+button.chip { border-radius: 999px; padding: 2px 10px; font-size: 12px; background: var(--chip); border: 1px solid var(--line); }
+.lock { font-size: 11px; color: var(--ok); white-space: nowrap; }
+.lf { position: relative; height: 100%; width: 100%; display: flex; background: var(--b-background, #fff); border: 1px solid var(--b-border, #ddd); border-radius: var(--b-r-md, 8px); overflow: hidden; font-size: 10px; color: var(--b-text, #111); }
+.lf-side { flex: 0 0 28%; background: var(--b-surface, #f6f7f9); border-inline-end: 1px solid var(--b-border, #ddd); padding: 6px; }
+.lf-side.end { border-inline-end: 0; border-inline-start: 1px solid var(--b-border, #ddd); }
+.lf-side.floating { position: absolute; top: 6px; bottom: 6px; width: 28%; inset-inline-start: 6px; border: 1px solid var(--b-border, #ddd); border-radius: var(--b-r-md, 8px); box-shadow: var(--b-shadow-md, 0 4px 12px #0003); z-index: 2; }
+.lf-side.floating.end { inset-inline-start: auto; inset-inline-end: 6px; }
+.lf-side.auto-hide { flex: 0 0 8px; padding: 0; border-inline-end: 2px dashed var(--b-primary, #2f5fd0); background: var(--b-surface, #f6f7f9); }
+.lf-side.auto-hide.end { border-inline-end: 0; border-inline-start: 2px dashed var(--b-primary, #2f5fd0); }
+.lf-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.lf-bar { height: 20px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 8px; border-bottom: 1px solid var(--b-border, #ddd); background: var(--b-background, #fff); }
+.lf-bar.floating { margin: 6px 6px 0; border: 1px solid var(--b-border, #ddd); border-radius: var(--b-r-md, 8px); box-shadow: var(--b-shadow-sm, 0 1px 2px #0002); }
+.lf-chip { font-size: 9px; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, var(--b-primary, #2f5fd0) 15%, transparent); color: var(--b-primary, #2f5fd0); white-space: nowrap; }
+.lf-content { padding: 8px; display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
+.lf-content.contained { width: 82%; margin: 0 auto; }
+.lf-crumbs { color: var(--b-text-muted, #666); font-size: 9px; }
+.lf-block { height: 16px; background: var(--b-surface, #f6f7f9); border: 1px solid var(--b-border, #ddd); border-radius: var(--b-r-sm, 4px); }
+.lf-block.tall { height: 34px; } .lf-block.short { width: 60%; }
+.lf-foot { height: 14px; flex: none; border-top: 1px solid var(--b-border, #ddd); color: var(--b-text-muted, #666); font-size: 9px; padding: 0 8px; display: flex; align-items: center; }
+.lf-img { background: linear-gradient(135deg, var(--b-primary, #2f5fd0), var(--b-info, #0e7490)); color: var(--b-primary-contrast, #fff); display: flex; align-items: center; justify-content: center; }
+.lf-plain { background: var(--b-surface, #f6f7f9); }
+.lf-center { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; }
+.lf-card { width: 64%; background: var(--b-background, #fff); color: var(--b-text, #111); border: 1px solid var(--b-border, #ddd); border-radius: var(--b-r-md, 8px); padding: 8px; display: flex; flex-direction: column; gap: 5px; box-shadow: var(--b-shadow-sm, 0 1px 2px #0002); }
+.lf-input { height: 10px; border: 1px solid var(--b-border, #ddd); border-radius: var(--b-r-sm, 4px); background: var(--b-background, #fff); }
+.lf-btn { height: 12px; border-radius: var(--b-r-sm, 4px); background: var(--b-primary, #2f5fd0); }
+.lf-tabs { display: flex; gap: 10px; padding: 6px 8px 0; border-bottom: 1px solid var(--b-border, #ddd); flex: none; }
+.lf-tabs span { padding-bottom: 4px; color: var(--b-text-muted, #666); }
+.lf-tabs span.on { color: var(--b-primary, #2f5fd0); border-bottom: 2px solid var(--b-primary, #2f5fd0); }
+.lf-row { height: 12px; flex: none; border-bottom: 1px solid var(--b-separator, #eee); }
+.lf-row.on { background: color-mix(in srgb, var(--b-primary, #2f5fd0) 15%, transparent); }
+.lf-pane { flex: 1; border-inline-start: 1px solid var(--b-border, #ddd); padding: 8px; display: flex; flex-direction: column; gap: 5px; background: var(--b-surface, #f6f7f9); }
+.lf-drawer { position: absolute; top: 0; bottom: 0; inset-inline-end: 0; width: 45%; background: var(--b-background, #fff); border-inline-start: 1px solid var(--b-border, #ddd); box-shadow: var(--b-shadow-md, 0 4px 12px #0003); padding: 8px; display: flex; flex-direction: column; gap: 5px; }
+.lf-ill { width: 40px; height: 26px; border-radius: 50% 50% 8px 8px; background: linear-gradient(135deg, var(--b-primary, #2f5fd0), var(--b-info, #0e7490)); opacity: .85; }
+.lf-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 100%; }
+.lf .bx-nav span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.lf-card b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lf-pair .lf-card { width: 80%; }
+.bx-stage:not(.big) .lf .bx-nav span { font-size: 9px; padding: 2px 4px; }
+.bx-stage:not(.big) .lf-side { flex-basis: 30%; padding: 4px; }
+.lf.rtl b, .lf.rtl span, .lf.rtl .lf-crumbs { direction: rtl; text-align: right; unicode-bidi: plaintext; }
+.lf.rtl .lf-content > b, .lf.rtl .lf-card > b { display: block; }
+.bx-stage.big { height: 260px; border-radius: 8px; border: 1px solid var(--line); }
+.optgrid { display: grid; grid-template-columns: minmax(110px, auto) 1fr; gap: 6px 10px; align-items: center; margin-top: 10px; font-size: 13px; }
+.optgrid select { width: auto; max-width: 100%; }
+.optgrid label { display: inline-flex; align-items: center; gap: 4px; margin-inline-end: 8px; }
+.optgrid input[type=checkbox] { width: auto; }
+@media (max-width: 640px) { .ev { grid-template-columns: 56px 1fr; } .ev .d { grid-column: 1 / -1; } main { padding: 12px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1><img class="logo-dark" src="/logo-dark.svg" alt="PatternFlow"><img class="logo-light" src="/logo-light.svg" alt=""></h1>
+  <select id="project" aria-label="Project"></select>
+  <span class="meta" id="meta"></span>
+  <span class="pill" id="driver">driver</span>
+  <div class="actions">
+    <button id="runOnce"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Run one task</button>
+    <button id="runAll" class="primary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2.5l3 3-3 3"/><path d="M4 11v-1a4.5 4.5 0 0 1 4.5-4.5H20"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 13v1a4.5 4.5 0 0 1-4.5 4.5H4"/></svg>Run loop</button>
+    <button id="pause"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>Pause</button>
+    <button id="resume"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5v15"/><path d="M9 4.5v15l11-7.5z"/></svg>Resume</button>
+    <button id="kill" class="danger"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="2"/></svg>Stop session</button>
+    <button id="lang" class="lang" title="Documents in Português (Brasil)" aria-label="Documents in Português (Brasil)"></button>
+    <button id="theme" class="icon-only" title="Switch to the light theme" aria-label="Switch to the light theme"></button>
+    <a class="repo" href="https://github.com/neimatos/patternflow" target="_blank" rel="noopener noreferrer" title="PatternFlow on GitHub" aria-label="PatternFlow on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+<nav id="tabs"></nav>
+<main id="view"></main>
+<aside id="docs" hidden aria-label="Documentation"></aside>
+<div id="toast"></div>
+<div id="tip" role="status"></div>
+<script>
+'use strict';
+// A snapshot (`patternflow serve --snapshot`) is this page with the read API's answers put
+// here: no server behind it, so it shows and never acts.
+const SNAP = /*__SNAPSHOT__*/null;
+const SNAP_ONLY_SHOWS = 'This is a snapshot: it only shows. Ask in the session\'s chat to run, pause or answer a gate.';
+const kept = () => { try { return sessionStorage.getItem('factory-token'); } catch { return null; } };
+const TOKEN = SNAP ? 'snapshot' : new URLSearchParams(location.search).get('t') || kept() || '';
+try { if (TOKEN && !SNAP) sessionStorage.setItem('factory-token', TOKEN); } catch {}
+const $ = (id) => document.getElementById(id);
+// Every value from the server is inserted as text: el() never parses HTML.
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat(Infinity)) if (k != null && k !== false) n.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return n;
+}
+async function api(path, opts = {}) {
+  if (SNAP) {
+    if (opts.method && opts.method !== 'GET') throw new Error(SNAP_ONLY_SHOWS);
+    if (!Object.hasOwn(SNAP.api, path)) throw new Error(`Not in this snapshot, which carries the newest ${SNAP.runs.full} of ${SNAP.runs.total} run(s) and ${SNAP.sessions.full} of ${SNAP.sessions.total} session(s) in full.`);
+    return SNAP.api[path];
+  }
+  const r = await fetch(path, { ...opts, headers: { 'x-factory-token': TOKEN, ...(opts.body ? { 'content-type': 'application/json' } : {}) } });
+  const type = r.headers.get('content-type') || '';
+  const data = type.includes('json') ? await r.json() : await r.text();
+  if (!r.ok) throw new Error(data.error || data.output || `request failed (${r.status})`);
+  return data;
+}
+const post = (path, body) => api(path, { method: 'POST', body: JSON.stringify(body || {}) });
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => (t.style.display = 'none'), 4000); }
+const usd = (x) => (x == null ? '-' : '$' + Number(x).toFixed(2));
+const time = (ts) => (ts ? new Date(ts).toLocaleTimeString([], { hour12: false }) : '');
+const day = (ts) => (ts ? new Date(ts).toLocaleString([], { hour12: false, dateStyle: 'short', timeStyle: 'short' }) : '-');
+const pct = (x) => (x * 100).toFixed(1) + '%';
+const tok = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n || 0));
+const span = (a, b) => { if (!a || !b) return '-'; const m = (new Date(b) - new Date(a)) / 60000; return m >= 60 ? `${(m / 60).toFixed(1)} h` : `${m.toFixed(1)} min`; };
+// One transcript (a session or a subagent) with its calls; subagents nest under the call that launched them.
+function nodeView(n, open) {
+  const kids = new Map(n.children.map((c) => [c.id, c]));
+  const shown = new Set();
+  const label = n.kind === 'session' ? 'session' : n.agentType || n.kind;
+  const rows = n.events.filter((e) => e.kind !== 'text').map((e) => {
+    if (e.kind === 'user') return el('div', { class: 'ev' }, el('span', { class: 't' }, time(e.t)), el('span', { class: 'cat' }, 'prompt'), el('span', { class: 'd' }, e.text));
+    const child = e.child && kids.get(e.child);
+    if (child) shown.add(child.id);
+    const line = el('div', { class: 'ev' + (e.error ? ' bad' : '') }, el('span', { class: 't' }, time(e.t)), el('span', { class: 'cat ' + (e.error ? 'err' : e.cat) }, e.error ? 'error' : e.cat),
+      el('span', { class: 'd' }, `${e.name}: ${e.text || ''}`, e.ms != null ? el('span', { class: 'muted' }, ` ${(e.ms / 1000).toFixed(1)}s`) : null));
+    const extra = e.out ? el('details', { class: 'out' }, el('summary', { class: 'muted' }, 'output'), el('pre', {}, (e.cmd ? '$ ' + e.cmd + '\n' : '') + e.out)) : null;
+    return [line, extra, child ? nodeView(child, false) : null];
+  });
+  const rest = n.children.filter((c) => !shown.has(c.id)).map((c) => nodeView(c, false));
+  return el('details', { class: 'node', open },
+    el('summary', {}, el('b', {}, label), n.live ? pill('live', 'live') : null, n.background ? pill('background') : null, n.model ? pill(n.model) : null,
+      el('span', { class: 'muted' }, `${n.description ? n.description + ' - ' : ''}${n.calls} calls${n.errors ? `, ${n.errors} errors` : ''}, ${span(n.first, n.last)}, ${tok(n.tokensIn)} in / ${tok(n.tokensOut)} out`)),
+    n.omitted ? el('div', { class: 'muted' }, `${n.omitted} earlier event(s) not shown`) : null,
+    rows, rest);
+}
+const pill = (text, kind) => el('span', { class: 'pill ' + (kind || '') }, text);
+const statusKind = (s) => (/DONE|completed|pass|ok/i.test(s) ? 'ok' : /FAIL|parked|stopped|error|BLOCKED/i.test(s) ? 'bad' : /open|running|PARTIAL|NEEDS/i.test(s) ? 'warn' : '');
+function table(cols, rows, onRow) {
+  if (!rows.length) return el('div', { class: 'empty' }, 'Nothing to show.');
+  return el('div', { class: 'scroll' }, el('table', {},
+    el('thead', {}, el('tr', {}, cols.map((c) => el('th', { class: c.num ? 'num' : '' }, c.label)))),
+    el('tbody', {}, rows.map((r) => el('tr', { class: onRow ? 'click' : '', onclick: onRow ? () => onRow(r) : null },
+      cols.map((c) => el('td', { class: (c.num ? 'num ' : '') + (c.mono ? 'mono' : '') }, c.get(r))))))));
+}
+const table_ = table;
+const ICONS = {"play": "<path d=\"M7 4.5v15l12-7.5z\"/>", "loop": "<path d=\"M17 2.5l3 3-3 3\"/><path d=\"M4 11v-1a4.5 4.5 0 0 1 4.5-4.5H20\"/><path d=\"M7 21.5l-3-3 3-3\"/><path d=\"M20 13v1a4.5 4.5 0 0 1-4.5 4.5H4\"/>", "pause": "<rect x=\"6\" y=\"4.5\" width=\"4\" height=\"15\" rx=\"1\"/><rect x=\"14\" y=\"4.5\" width=\"4\" height=\"15\" rx=\"1\"/>", "resume": "<path d=\"M5 4.5v15\"/><path d=\"M9 4.5v15l11-7.5z\"/>", "stop": "<rect x=\"5.5\" y=\"5.5\" width=\"13\" height=\"13\" rx=\"2\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "moon": "<path d=\"M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.5 6.5 0 0 0 11 11z\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 3-6.7L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l3 2\"/>", "activity": "<path d=\"M22 12h-4l-3 9L9 3l-3 9H2\"/>", "list": "<path d=\"M9 6h12M9 12h12M9 18h12\"/><path d=\"M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2\"/>", "chart": "<path d=\"M3 3v18h18\"/><rect x=\"7\" y=\"11\" width=\"3\" height=\"7\"/><rect x=\"12\" y=\"7\" width=\"3\" height=\"11\"/><rect x=\"17\" y=\"13\" width=\"3\" height=\"5\"/>", "gantt": "<path d=\"M3 3v18h18\"/><path d=\"M7 7h6M10 12h8M8 17h5\"/>", "tree": "<rect x=\"3\" y=\"3\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"15\" y=\"10\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"15\" y=\"17\" width=\"6\" height=\"5\" rx=\"1\"/><path d=\"M6 8v11h9M6 12.5h9\"/>", "terminal": "<rect x=\"2.5\" y=\"4\" width=\"19\" height=\"16\" rx=\"2\"/><path d=\"M7 9l3 3-3 3M12 15h5\"/>", "zap": "<path d=\"M13 2L4 14h7l-1 8 9-12h-7z\"/>", "bot": "<rect x=\"4\" y=\"8\" width=\"16\" height=\"12\" rx=\"2\"/><path d=\"M12 4v4M9 13v2M15 13v2\"/><circle cx=\"12\" cy=\"3.5\" r=\"1\"/>", "wrench": "<path d=\"M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.3-2.3a4 4 0 0 0-5-5L4 12l2.7-2.7a4 4 0 0 0 5-5z\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M15.5 8.5l-2 5-5 2 2-5z\"/>", "layers": "<path d=\"M12 3l9 5-9 5-9-5z\"/><path d=\"M3 13l9 5 9-5\"/>", "boxes": "<path d=\"M12 2.5l8 4.5v9l-8 4.5-8-4.5v-9z\"/><path d=\"M4 7l8 4.5 8-4.5M12 11.5v9\"/>", "gate": "<path d=\"M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16\"/><path d=\"M2 21h20M15 12h.01\"/>", "component": "<rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.5\"/>", "layout": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18M9 21V9\"/>", "palette": "<path d=\"M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1\"/><circle cx=\"10\" cy=\"7\" r=\"1\"/><circle cx=\"15\" cy=\"7.5\" r=\"1\"/>", "server": "<rect x=\"3\" y=\"3.5\" width=\"18\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"13.5\" width=\"18\" height=\"7\" rx=\"1.5\"/><path d=\"M7 7h.01M7 17h.01\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M2.5 12h19M12 2.5c2.8 2.6 4.2 5.8 4.2 9.5s-1.4 6.9-4.2 9.5c-2.8-2.6-4.2-5.8-4.2-9.5S9.2 5.1 12 2.5z\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 4.3M12 17.6h.01\"/>", "book": "<path d=\"M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2v-1.5zM4 19.5A2 2 0 0 0 6 21.5h14\"/><path d=\"M8 7h8M8 11h6\"/>", "close": "<path d=\"M6 6l12 12M18 6L6 18\"/>", "external": "<path d=\"M14 4h6v6M20 4l-9 9\"/><path d=\"M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/>"};
+// An inline icon (constant markup from ICONS, never user text).
+function icon(name) {
+  const span = document.createElement('span');
+  span.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+  return span.firstChild;
+}
+// The icon of a section, from the start of its title.
+const SECTION_ICONS = [
+  [/^Runs/, 'history'], [/^Run events/, 'activity'], [/^Phases/, 'gantt'], [/^Time per task/, 'chart'],
+  [/^(Tasks|Backlog)/, 'list'], [/^Session tree/, 'tree'], [/^Sessions/, 'terminal'], [/^Working now/, 'zap'],
+  [/^By agent/, 'bot'], [/^By tool/, 'wrench'], [/^By session/, 'terminal'], [/^Planning and decisions/, 'compass'],
+  [/^Stack/, 'layers'], [/^Pattern registry/, 'boxes'], [/^Lane gate/, 'gate'],
+  [/^UI components/, 'component'], [/^Layouts/, 'layout'], [/^Styles/, 'palette'], [/^Backend/, 'server'],
+  [/^Getting started/, 'play'], [/^How it works/, 'compass'], [/^Setup/, 'wrench'], [/^Dashboard and API/, 'chart'],
+  [/^Protocols/, 'gate'], [/^Kit folders/, 'layers'], [/^Project$/, 'book'],
+];
+const sectionIcon = (title) => {
+  const text = typeof title === 'string' ? title : title?.textContent || '';
+  const hit = SECTION_ICONS.find(([re]) => re.test(text));
+  return hit ? icon(hit[1]) : null;
+};
+const card = (title, ...body) => el('section', { class: 'card' }, el('h2', {}, sectionIcon(title), title), ...body);
+const tiles = (items) => el('div', { class: 'tiles' }, items.map(([v, l]) => el('div', { class: 'tile' }, el('b', {}, v), el('span', {}, l))));
+
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const state = { tab: 'projects', projects: [], pid: store.get('pf-project'), project: null, run: null, session: null, live: [], es: null };
+const TABS = [['projects', 'Projects'], ['box', 'Box'], ['runs', 'Runs'], ['timing', 'Timing'], ['live', 'Live'], ['sessions', 'Sessions'], ['tasks', 'Tasks'], ['gates', 'Gates'], ['patterns', 'Patterns'], ['tools', 'Tool calls'], ['docs', 'Docs']];
+// Every project call goes through here: /api/p/<project id>/...
+const papi = (path, opts) => api(`/api/p/${state.pid}${path}`, opts);
+const ppost = (path, body) => papi(path, { method: 'POST', body: JSON.stringify(body || {}) });
+function applyTheme(t) { if (t === 'light') document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme; const next = t === 'light' ? 'dark' : 'light'; $('theme').replaceChildren(icon(next === 'light' ? 'sun' : 'moon')); $('theme').title = $('theme').ariaLabel = `Switch to the ${next} theme`; store.set('pf-theme', t); }
+function selectProject(id) { state.pid = id; store.set('pf-project', id); state.run = state.session = null; state.live = []; if (state.es) { state.es.close(); state.es = null; } if (state.tab === 'projects') state.tab = 'runs'; refreshHeader(); render(); }
+
+// ---- charts: time per task and the phases of a run ------------------------------------
+const NS = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs, ...kids) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  for (const k of kids.flat(Infinity)) if (k != null && k !== false) n.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return n;
+}
+const PHASE_VAR = { Plan: '--p1', Spec: '--p2', Build: '--p3', Verify: '--p4', Review: '--p5', Close: '--p6' };
+const phaseColor = (p) => `var(${PHASE_VAR[p] || '--muted'})`;
+const mins = (m) => (m >= 90 ? `${(m / 60).toFixed(1)} h` : m >= 10 ? `${m.toFixed(0)} min` : m >= 1 ? `${m.toFixed(1)} min` : `${Math.round(m * 60)} s`);
+// main padding (2 x 16) + card body padding (2 x 12) + borders
+// Width of the row-label column: as wide as the longest label needs, within limits.
+const labelColumn = (labels, narrow) => Math.max(70, Math.min(narrow ? 118 : 250, Math.max(...labels.map((l) => l.length)) * 7.3 + 18));
+const chartWidth = () => Math.max(280, Math.min(1140, $('view').clientWidth - 60));
+// Round axis steps: 1, 2, 5 times a power of ten.
+function ticks(max, count = 5) {
+  const raw = max / count || 1;
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((m) => m * pow).find((s) => s >= raw) || raw;
+  const out = [];
+  for (let v = 0; v <= max + 1e-9; v += step) out.push(Number(v.toFixed(6)));
+  return out;
+}
+// One tooltip for every chart. Values lead; names follow. Filled with text nodes only.
+function showTip(target, title, rows, note, shape) {
+  const t = $('tip');
+  t.replaceChildren(el('div', { class: 'tt' }, title),
+    ...rows.map(([key, value, name]) => el('div', { class: 'tr' }, el('i', { class: 'key ' + (shape || ''), style: key ? `background:${key}` : 'visibility:hidden' }), el('b', {}, value), el('span', {}, name))),
+    note ? el('div', { class: 'tn' }, note) : null);
+  t.style.display = 'block';
+  const r = target.getBoundingClientRect();
+  const w = t.offsetWidth, h = t.offsetHeight;
+  let x = r.left + r.width / 2 - w / 2, y = r.top - h - 8;
+  if (y < 8) y = r.bottom + 8;
+  t.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, x)) + window.scrollX + 'px';
+  t.style.top = y + window.scrollY + 'px';
+}
+const hideTip = () => ($('tip').style.display = 'none');
+const legend = (items) => el('div', { class: 'legend' }, items);
+const key = (color, shape) => el('i', { class: 'key ' + (shape || ''), style: `background:${color}` });
+
+// Stacked columns: one per task, in the order they ran (the newest on the right). The
+// phases are stacked in pipeline order, so the height of a column is the task's total
+// and the picture itself shows that the total is the sum of the phases. One axis.
+// Legend entries show or hide a phase; with a phase hidden the columns compare the rest.
+function taskTimingChart(data, onPick) {
+  const tasks = [...data.tasks].reverse(); // oldest first, newest last
+  const hidden = (state.hiddenSeries ||= new Set());
+  const phases = data.phases.filter((p) => !hidden.has(p));
+  const all = phases.length === data.phases.length;
+  const height = (t) => phases.reduce((n, p) => n + t.minutes[p], 0);
+  const avail = chartWidth(), narrow = avail < 560;
+  const clip = narrow ? 12 : 18;
+  const label = (t) => (t.task.length > clip ? t.task.slice(0, clip - 1) + '…' : t.task) + (t.status && t.status !== 'done' ? ` (${t.status})` : '');
+  // Labels lean at 45 degrees; on a narrow screen they stand upright, which needs no room on the left.
+  const angle = narrow ? -90 : -45;
+  const longest = Math.max(...tasks.map((t) => label(t).length));
+  const left = narrow ? 40 : Math.max(46, label(tasks[0]).length * 5.2), right = 18, top = 34, plotH = narrow ? 220 : 300;
+  const bottom = narrow ? longest * 7.3 + 20 : Math.min(190, longest * 5.2 + 26);
+  const band = Math.max(narrow ? 13 : 22, (avail - left - right) / tasks.length);
+  const W = Math.max(avail, left + right + band * tasks.length);
+  const H = top + plotH + bottom;
+  const barW = Math.min(24, band - 6); // thin columns: the rest of the band is air
+  const tk = ticks(Math.max(1, ...tasks.map(height)) * 1.08, 4);
+  const ymax = tk[tk.length - 1];
+  const x = (i) => left + band * (i + 0.5);
+  const y = (m) => top + plotH - (m / ymax) * plotH;
+  const sorted = tasks.map((t) => t.total).sort((a, b) => a - b);
+  const median = sorted.length ? (sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.ceil((sorted.length - 1) / 2)]) / 2 : 0;
+  const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `Minutes per task for the last ${tasks.length} tasks, stacked by phase` });
+  for (const v of tk) {
+    root.append(svg('line', { x1: left, x2: W - right, y1: y(v), y2: y(v), class: v === 0 ? 'axis' : 'grid' }));
+    root.append(svg('text', { x: left - 8, y: y(v) + 4, class: 'tick', 'text-anchor': 'end' }, v));
+  }
+  root.append(svg('text', { x: narrow ? 2 : left - 8, y: top - 14, class: 'tick', 'text-anchor': narrow ? 'start' : 'end' }, 'min'));
+  tasks.forEach((t, i) => root.append(svg('text', { x: x(i), y: top + plotH + 14, class: 'rowlabel', 'text-anchor': 'end', 'dominant-baseline': narrow ? 'middle' : null, transform: `rotate(${angle} ${x(i)} ${top + plotH + 14})` }, label(t))));
+  // columns: segments from the baseline up, a 2px gap of surface between them, a rounded cap
+  const slow = tasks.reduce((a, b, i) => (height(b) > height(tasks[a]) ? i : a), 0);
+  tasks.forEach((t, i) => {
+    let base = 0;
+    const parts = phases.filter((p) => t.minutes[p] > 0);
+    parts.forEach((p, k) => {
+      const y1 = y(base + t.minutes[p]), y0 = y(base);
+      const h = Math.max(1, y0 - y1 - (k < parts.length - 1 ? 2 : 0));
+      const last = k === parts.length - 1;
+      const x0 = x(i) - barW / 2, r = last ? Math.min(4, h, barW / 2) : 0;
+      // square at the baseline side, rounded only at the free end of the stack
+      const d = `M${x0},${y1 + h} V${y1 + r} Q${x0},${y1} ${x0 + r},${y1} H${x0 + barW - r} Q${x0 + barW},${y1} ${x0 + barW},${y1 + r} V${y1 + h} Z`;
+      root.append(svg('path', { d, class: 'seg', style: `fill:${phaseColor(p)}` }));
+      base += t.minutes[p];
+    });
+    // value on the cap: on every column when there is room, else only on the tallest
+    if (all && (band >= 46 || i === slow))
+      root.append(svg('text', { x: x(i), y: y(height(t)) - 7, class: 'tick strong', 'text-anchor': 'middle' }, mins(t.total)));
+  });
+  if (tasks.length > 1 && all) root.append(svg('line', { x1: left, x2: W - right, y1: y(median), y2: y(median), class: 'ref' }));
+  // hover: the whole column of a task is the target
+  tasks.forEach((t, i) => {
+    const hit = svg('rect', { x: left + band * i, y: top, width: band, height: plotH + bottom, class: 'hit', tabindex: 0, role: 'button', 'aria-label': `${t.task}: ${mins(t.total)} in total. Open its run.` });
+    const show = () => showTip(hit, t.task, [['', mins(t.total), 'Total'], ...data.phases.filter((p) => t.minutes[p] > 0).map((p) => [phaseColor(p), mins(t.minutes[p]), p])],
+      `${t.lane || 'no lane'} | ${t.status} | run ${t.runId}${t.waiting >= 0.1 ? ` | ${mins(t.waiting)} waiting` : ''}`);
+    hit.addEventListener('pointermove', show); hit.addEventListener('focus', show);
+    hit.addEventListener('pointerleave', hideTip); hit.addEventListener('blur', hideTip);
+    hit.addEventListener('click', () => onPick(t));
+    hit.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onPick(t)));
+    root.append(hit);
+  });
+  const toggle = (name) => { hidden.has(name) ? hidden.delete(name) : hidden.add(name); if (hidden.size === data.phases.length) hidden.clear(); render(); };
+  const lg = legend([...data.phases.map((p) => el('button', { class: 'lgd', 'aria-pressed': String(!hidden.has(p)), onclick: () => toggle(p), title: 'Show or hide this phase' }, key(phaseColor(p)), p)),
+    tasks.length > 1 && all ? el('span', { class: 'lgd muted' }, key('var(--axis)', 'line'), `Median total ${mins(median)}`) : null]);
+  const note = el('div', { class: 'muted note' }, all ? 'The height of a column is the task\'s total: the sum of its phases.' : 'Some phases are hidden: the columns show the sum of the phases that remain.');
+  const table = el('details', { class: 'tableview' }, el('summary', {}, 'Table'), table_(
+    [{ label: 'Task', mono: true, get: (t) => t.task }, { label: 'Run', mono: true, get: (t) => t.runId }, { label: 'Lane', get: (t) => t.lane || '' }, { label: 'Status', get: (t) => t.status },
+      { label: 'Total', num: true, get: (t) => t.total.toFixed(1) }, ...data.phases.map((p) => ({ label: p, num: true, get: (t) => t.minutes[p].toFixed(1) })), { label: 'Waiting', num: true, get: (t) => t.waiting.toFixed(1) }], data.tasks));
+  return [lg, el('div', { class: 'chart' }, root), note, table];
+}
+
+// Gantt of one run: a row per task, a bar per phase segment. Idle time longer than two
+// minutes is folded to a short break, so a wait at a gate does not flatten the bars.
+function ganttChart(g) {
+  const rows = [...(g.setup.length ? [{ task: 'run setup', segments: g.setup }] : []), ...g.tasks].filter((r) => r.segments.length);
+  if (!rows.length) return [el('div', { class: 'empty' }, 'This run has no timed phase.')];
+  const all = rows.flatMap((r) => r.segments).sort((a, b) => a.start - b.start);
+  // piecewise time scale: active stretches keep their length, long idle gaps become breaks
+  const FOLD = 120000, BREAK = 26;
+  const stretches = [];
+  for (const s of all) {
+    const last = stretches[stretches.length - 1];
+    if (last && s.start - last.end <= FOLD) last.end = Math.max(last.end, s.end);
+    else stretches.push({ start: s.start, end: s.end });
+  }
+  const W = chartWidth(), narrow = W < 560;
+  const clipId = narrow ? 15 : 30;
+  const left = labelColumn(rows.map((r) => r.task.slice(0, clipId)), narrow), right = 16, top = 30, rowH = 30, bottom = 30, barH = 14;
+  const active = stretches.reduce((n, s) => n + (s.end - s.start), 0) || 1;
+  const plot = W - left - right - BREAK * (stretches.length - 1);
+  let cursor = left;
+  for (const s of stretches) { s.x0 = cursor; s.w = ((s.end - s.start) / active) * plot; cursor += s.w + BREAK; }
+  const x = (t) => { const s = stretches.find((q) => t <= q.end) || stretches[stretches.length - 1]; return s.x0 + (Math.max(0, Math.min(1, (t - s.start) / ((s.end - s.start) || 1)))) * s.w; };
+  const H = top + rows.length * rowH + bottom;
+  const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Phases of the run over time, one row per task' });
+  rows.forEach((r, i) => root.append(svg('line', { x1: left, x2: W - right, y1: top + (i + 1) * rowH, y2: top + (i + 1) * rowH, class: 'grid' })));
+  stretches.forEach((s, i) => {
+    root.append(svg('text', { x: s.x0, y: H - bottom + 16, class: 'tick' }, time(s.start)));
+    if (s.w > 110) root.append(svg('text', { x: s.x0 + s.w, y: H - bottom + 16, class: 'tick', 'text-anchor': 'end' }, mins((s.end - s.start) / 60000)));
+    const next = stretches[i + 1];
+    if (next) {
+      const bx = s.x0 + s.w + BREAK / 2;
+      root.append(svg('line', { x1: bx, x2: bx, y1: top - 4, y2: H - bottom, class: 'ref' }));
+      root.append(svg('text', { x: bx, y: top - 10, class: 'tick', 'text-anchor': 'middle' }, `${mins((next.start - s.end) / 60000)} idle`));
+    }
+  });
+  rows.forEach((r, i) => {
+    const name = r.task.length > clipId ? r.task.slice(0, clipId - 1) + '…' : r.task;
+    root.append(svg('text', { x: left - 10, y: top + i * rowH + rowH / 2 + 4, class: 'rowlabel', 'text-anchor': 'end' }, name));
+    for (const s of r.segments) {
+      const x0 = x(s.start), w = Math.max(2, x(s.end) - x0 - 2); // 2px surface gap between neighbours
+      const bar = svg('rect', { x: x0, y: top + i * rowH + (rowH - barH) / 2, width: w, height: barH, rx: 3, class: 'bar', style: `fill:${phaseColor(s.phase)}`, tabindex: 0, role: 'img',
+        'aria-label': `${r.task}, ${s.phase}, ${s.label}, ${mins((s.end - s.start) / 60000)}, from ${time(s.start)}` });
+      const show = () => showTip(bar, r.task, [[phaseColor(s.phase), mins((s.end - s.start) / 60000), `${s.phase} (${s.label})`]], `${time(s.start)} to ${time(s.end)}`);
+      bar.addEventListener('pointermove', show); bar.addEventListener('focus', show);
+      bar.addEventListener('pointerleave', hideTip); bar.addEventListener('blur', hideTip);
+      root.append(bar);
+    }
+  });
+  const used = g.phases.filter((p) => all.some((s) => s.phase === p));
+  const lg = legend(used.map((p) => el('span', { class: 'lgd' }, key(phaseColor(p)), p)));
+  const table = el('details', { class: 'tableview' }, el('summary', {}, 'Table'), table_(
+    [{ label: 'Task', mono: true, get: (s) => s.task }, { label: 'Phase', get: (s) => s.phase }, { label: 'Agent or session', get: (s) => s.label }, { label: 'Start', get: (s) => time(s.start) }, { label: 'Minutes', num: true, get: (s) => ((s.end - s.start) / 60000).toFixed(1) }],
+    rows.flatMap((r) => r.segments.map((s) => ({ ...s, task: r.task }))).sort((a, b) => a.start - b.start)));
+  return [lg, el('div', { class: 'chart' }, root), table];
+}
+async function ganttCard(runId) {
+  const g = await papi(`/runs/${runId}/gantt`);
+  return card(el('span', {}, 'Phases of run ', el('span', { class: 'mono' }, runId)), el('div', { class: 'body' }, ganttChart(g),
+    el('div', { class: 'muted note' }, 'A phase runs from an agent\'s launch to the next launch in its session. Agents launched together share one bar. Idle time over two minutes is folded.')));
+}
+
+// ---- Box: the blocks a project starts from ----------------------------------------------
+const BOX_GROUPS = [['ui', 'UI components'], ['layout', 'Layouts'], ['style', 'Styles'], ['backend', 'Backend']];
+const TOKEN_OK = /^(#[0-9a-fA-F]{3,8}|-?\d+(\.\d+)?(px|rem|em)?|[a-z-]+)$/;
+// The project's tokens as CSS variables for one theme; values that are not plain tokens are skipped.
+function tokenVars(tokens, theme) {
+  const v = {};
+  const put = (name, val) => { if (val != null && TOKEN_OK.test(String(val))) v[name] = String(val); };
+  const c = tokens?.color?.[theme] || {};
+  for (const role of ['background', 'surface', 'text', 'text-muted', 'border', 'separator', 'primary', 'primary-contrast', 'success', 'warning', 'danger', 'info']) put(`--b-${role}`, c[role]?.$value);
+  const t = tokens?.typography || {};
+  const fam = t['font-family']?.sans?.$value;
+  if (fam) {
+    const list = (Array.isArray(fam) ? fam : [fam]).filter((f) => /^[\w -]+$/.test(f)).map((f) => (/\s/.test(f) ? `"${f}"` : f)).join(', ');
+    if (list) v['--b-font'] = list;
+  }
+  for (const k of ['xs', 'sm', 'md', 'lg', 'xl', '2xl']) put(`--b-fs-${k}`, t['font-size']?.[k]?.$value);
+  for (const k of ['regular', 'medium', 'semibold', 'bold']) put(`--b-fw-${k}`, t['font-weight']?.[k]?.$value);
+  for (const k of ['sm', 'md', 'lg', 'full']) put(`--b-r-${k}`, tokens?.border?.radius?.[k]?.$value);
+  for (const k of ['thin', 'thick']) put(`--b-bw-${k}`, tokens?.border?.width?.[k]?.$value);
+  put('--b-sep-w', tokens?.line?.['separator-width']?.$value);
+  put('--b-sep-style', tokens?.line?.['separator-style']?.$value);
+  for (const k of ['1', '2', '3', '4', '6', '8']) put(`--b-sp-${k}`, tokens?.spacing?.[k]?.$value);
+  for (const k of ['sm', 'md']) {
+    const s = tokens?.shadow?.[k]?.$value;
+    if (s && [s.offsetX, s.offsetY, s.blur, s.spread, s.color].every((x) => TOKEN_OK.test(String(x)))) v[`--b-shadow-${k}`] = `${s.offsetX} ${s.offsetY} ${s.blur} ${s.spread} ${s.color}`;
+  }
+  return v;
+}
+const bx = (cls, ...kids) => el('div', { class: cls }, ...kids);
+const btn = (kind, label) => el('span', { class: 'bx-btn ' + kind }, label);
+const field = (label, value, opts = {}) => bx('', label ? bx('bx-label', label) : null, bx('bx-field' + (opts.focus ? ' focus' : ''), el('span', { class: value ? '' : 'ph' }, value || opts.ph || ''), opts.end ? el('span', { class: 'ph' }, opts.end) : null), opts.help ? bx('bx-help', opts.help) : null);
+const endpoints = (rows) => bx('bx-api', rows.flatMap(([m, p]) => [el('span', { class: 'm ' + m.toLowerCase() }, m), el('span', {}, p)]));
+// A stack-neutral sketch of each core block, drawn with the project's tokens.
+const PREVIEWS = {
+  button: () => [bx('bx-row', btn('primary', 'Save'), btn('secondary', 'Cancel')), bx('bx-row', btn('ghost', 'Details'), btn('danger', 'Delete'))],
+  'text-field': () => [field('Email', 'ana@example.com', { focus: true, help: 'We never share it.' })],
+  select: () => [field('Status', 'Active', { end: '▾' }), bx('bx-surface', bx('bx-nav', el('span', { class: 'on' }, 'Active'), el('span', {}, 'Archived')))],
+  toggle: () => [bx('bx-row', el('span', { class: 'bx-check' }, '✓'), el('span', {}, 'Send me updates')), bx('bx-row', el('span', { class: 'bx-switch' }), el('span', {}, 'Notifications')), bx('bx-row', el('span', { class: 'bx-switch off' }), el('span', { class: 'ph' }, 'Dark mode'))],
+  'date-picker': () => [field('Delivery date', '28 Nov 2026', { end: '▦' }), bx('bx-surface', bx('bx-row', ...['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => el('span', { style: `width:16px;text-align:center;font-size:10px;${i === 4 ? 'color:var(--b-primary)' : ''}` }, d))))],
+  form: () => [bx('bx-row', bx('', field('Name', 'Ana Silva')), bx('', field('Role', 'Manager', { end: '▾' }))), bx('bx-row', btn('primary', 'Save'), btn('ghost', 'Cancel'))],
+  filters: () => [bx('bx-row', bx('', field('', '', { ph: 'Search…' })), bx('', field('', 'All', { end: '▾' })), btn('secondary', 'Reset'))],
+  'data-table': () => [bx('bx-table', ...[['Name', 'Status', ''], ['Ana Silva', 'Active', '⋯'], ['Rui Costa', 'Pending', '⋯'], ['Lia Neto', 'Active', '⋯']].map((r) => bx('', ...r.map((c) => el('span', {}, c)))))],
+  dialog: () => [bx('bx-backdrop'), bx('bx-raised', el('b', { style: 'font-size:12px' }, 'Delete this item?'), bx('bx-help', 'This cannot be undone.'), bx('bx-row', btn('ghost', 'Cancel'), btn('danger', 'Delete')))],
+  drawer: () => [bx('bx-backdrop'), el('div', { class: 'bx-raised', style: 'position:absolute;top:8px;right:8px;bottom:8px;width:55%;display:flex;flex-direction:column;gap:6px' }, el('b', { style: 'font-size:12px' }, 'Edit product'), field('', 'Coffee beans'), field('', '12.50'), btn('primary', 'Save'))],
+  toast: () => [el('div', { class: 'bx-raised', style: 'border-left:4px solid var(--b-success)' }, el('b', { style: 'font-size:12px' }, 'Saved'), bx('bx-help', 'Your changes are live.'))],
+  navigation: () => [el('div', { class: 'bx-surface', style: 'height:100%' }, bx('bx-nav', el('span', { class: 'on' }, '▣  Dashboard'), el('span', {}, '☰  Orders'), el('span', {}, '◎  Customers'), el('span', {}, '⚙  Settings')))],
+  typography: () => [el('div', { style: 'font-size:var(--b-fs-xl);font-weight:var(--b-fw-bold)' }, 'Aa Heading'), el('div', { style: 'font-size:var(--b-fs-md)' }, 'Body text for reading'), el('div', { style: 'font-size:var(--b-fs-xs);color:var(--b-text-muted)' }, 'Small print and captions')],
+  colors: () => [bx('bx-row', ...['primary', 'success', 'warning', 'danger', 'info', 'text', 'text-muted'].map((r) => el('span', { class: 'bx-sw', title: r, style: `background:var(--b-${r})` })))],
+  backgrounds: () => [el('div', { class: 'bx-surface', style: 'height:100%;display:flex;align-items:center;justify-content:center' }, el('div', { class: 'bx-raised', style: 'box-shadow:none' }, 'Surface on background'))],
+  borders: () => [bx('bx-row', ...['sm', 'md', 'lg', 'full'].map((r) => el('span', { title: r, style: `width:34px;height:34px;border:var(--b-bw-thick) solid var(--b-border);border-radius:var(--b-r-${r})` })))],
+  lines: () => [el('span', {}, 'Section one'), bx('bx-sep'), el('span', {}, 'Section two'), bx('bx-sep'), el('span', { class: 'ph' }, 'Section three')],
+  spacing: () => ['1', '2', '3', '4', '6', '8'].map((k) => bx('bx-row', el('span', { style: 'width:14px;font-size:10px;color:var(--b-text-muted)' }, k), el('span', { style: `height:6px;width:calc(var(--b-sp-${k}) * 3);background:var(--b-primary);border-radius:3px` }))),
+  shadows: () => [bx('bx-row', el('div', { class: 'bx-raised', style: 'box-shadow:var(--b-shadow-sm)' }, 'sm'), el('div', { class: 'bx-raised' }, 'md'))],
+  'auth-login': () => [endpoints([['POST', '/auth/login']]), bx('bx-row', field('', '', { ph: 'Email' }), field('', '••••••'))],
+  'auth-session': () => [endpoints([['POST', '/auth/refresh'], ['POST', '/auth/logout']])],
+  'auth-password-reset': () => [endpoints([['POST', '/auth/password/forgot'], ['POST', '/auth/password/reset']])],
+  'auth-current-user': () => [endpoints([['GET', '/auth/me']])],
+  auth: () => [endpoints([['POST', '/auth/login'], ['POST', '/auth/refresh'], ['POST', '/auth/logout'], ['GET', '/auth/me']])],
+  'crud-resource': () => [endpoints([['GET', '/items'], ['GET', '/items/:id'], ['POST', '/items'], ['PATCH', '/items/:id'], ['DEL', '/items/:id']])],
+  'route-protection': () => [endpoints([['ANY', '/*  protected'], ['GET', '/health  public']]), bx('bx-row', el('span', { class: 'bx-check' }, '✓'), el('span', {}, 'role: manager'))],
+  'api-proxy': () => [bx('bx-row', el('span', { class: 'bx-chip' }, 'Browser'), el('span', { class: 'ph' }, '→'), el('span', { class: 'bx-chip' }, '/api'), el('span', { class: 'ph' }, '→'), el('span', { class: 'bx-chip' }, 'Backend · APIs')), bx('bx-help', 'Keys stay on the server.')],
+  'health-check': () => [endpoints([['GET', '/health']]), bx('bx-row', el('span', { class: 'bx-check', style: 'background:var(--b-success)' }, '✓'), el('span', {}, 'ok'))],
+};
+// Layout sketches: a small frame that follows the block's options, mirrored for rtl.
+const formCard = (title) => el('div', { class: 'lf-card' }, el('b', {}, title), bx('lf-input'), bx('lf-input'), bx('lf-btn'));
+const navItems = () => bx('bx-nav', el('span', { class: 'on' }, '▣ Home'), el('span', {}, '☰ Orders'), el('span', {}, '◎ Clients'));
+function authLayout(o) {
+  if (o.columns === 'two') {
+    const img = el('div', { class: 'lf-img', style: 'flex:1' }, 'Image');
+    const side = el('div', { class: 'lf-center', style: 'flex:1' }, formCard('Sign in'));
+    return el('div', { class: 'lf' + (o.direction === 'rtl' ? ' rtl' : '') }, ...(o['image-side'] === 'left' ? [img, side] : [side, img]));
+  }
+  return el('div', { class: 'lf ' + (o.background === 'image' ? 'lf-img' : 'lf-plain') + (o.direction === 'rtl' ? ' rtl' : '') }, el('div', { class: 'lf-center' }, formCard('Sign in')));
+}
+function consoleShell(o) {
+  const mode = o['sidebar-mode'];
+  const end = o.sidebar === 'right';
+  const side = o.sidebar === 'none' ? null : el('div', { class: `lf-side ${mode}${end ? ' end' : ''}` }, mode === 'auto-hide' ? null : navItems());
+  const bar = o['top-bar'] === 'none' ? null : el('div', { class: 'lf-bar ' + o['top-bar'] }, el('b', {}, 'Console'), el('span', { class: 'lf-chip' }, String(o['top-bar-scroll']).replace('-', ' ')));
+  const content = el('div', { class: 'lf-content ' + o['content-width'] }, o.breadcrumbs ? el('div', { class: 'lf-crumbs' }, 'Home / Orders') : null, el('b', {}, 'Orders'), bx('lf-block tall'), bx('lf-block short'));
+  const main = el('div', { class: 'lf-main' }, bar, content, o.footer ? el('div', { class: 'lf-foot' }, 'Footer') : null);
+  // a floating sidebar sits over the content, so it is not part of the row
+  const row = mode === 'floating' || !side ? [main] : end ? [main, side] : [side, main];
+  return el('div', { class: 'lf' + (o.direction === 'rtl' ? ' rtl' : '') }, ...row, mode === 'floating' ? side : null);
+}
+const LAYOUTS = {
+  'auth-layout': (o, mode) => (mode === 'card' ? [el('div', { class: 'lf-pair' }, authLayout({ ...o, columns: 'one' }), authLayout({ ...o, columns: 'two' }))] : [authLayout(o)]),
+  'console-shell': (o) => [consoleShell(o)],
+  'settings-layout': (o) => [el('div', { class: 'lf' + (o.direction === 'rtl' ? ' rtl' : ''), style: o.sections === 'tabs' ? 'flex-direction:column' : '' },
+    o.sections === 'tabs' ? el('div', { class: 'lf-tabs' }, el('span', { class: 'on' }, 'Profile'), el('span', {}, 'Security'), el('span', {}, 'Billing'))
+      : el('div', { class: 'lf-side' }, bx('bx-nav', el('span', { class: 'on' }, 'Profile'), el('span', {}, 'Security'), el('span', {}, 'Billing'))),
+    el('div', { class: 'lf-content' }, el('b', {}, 'Profile'), bx('lf-input'), bx('lf-input'), el('div', { class: 'lf-btn', style: 'width:30%' })))],
+  'list-detail': (o) => [el('div', { class: 'lf' + (o.direction === 'rtl' ? ' rtl' : '') },
+    el('div', { class: 'lf-content', style: 'flex:1.3' }, el('b', {}, 'Orders'), ...[1, 2, 3, 4, 5].map((i) => el('div', { class: 'lf-row' + (i === 2 ? ' on' : '') }))),
+    el('div', { class: o.detail === 'drawer' ? 'lf-drawer' : 'lf-pane' }, el('b', {}, 'Order 1042'), bx('lf-block tall'), bx('lf-block short')))],
+  'error-pages': (o) => {
+    const code = (o.pages || [])[0] || '404';
+    const text = { 404: 'Page not found', 403: 'No access', 500: 'Something went wrong' }[code];
+    return [el('div', { class: 'lf' + (o.direction === 'rtl' ? ' rtl' : '') }, el('div', { class: 'lf-center', style: 'flex-direction:column;gap:4px' },
+      o.style === 'illustration' ? el('div', { class: 'lf-ill' }) : null, el('b', { style: 'font-size:22px' }, code), el('span', { class: 'ph' }, text), el('span', { class: 'bx-btn primary' }, 'Back home')))];
+  },
+};
+const defaultsOf = (b) => Object.fromEntries(Object.entries(b.options || {}).map(([k, o]) => [k, Array.isArray(o.default) ? [...o.default] : o.default]));
+// Option controls for the live preview: they change only the preview, never the project.
+function optionControls(b, cur, onChange) {
+  const grid = el('div', { class: 'optgrid' });
+  for (const [name, o] of Object.entries(b.options || {})) {
+    let control;
+    if (o.type === 'enum') control = el('select', { 'aria-label': name, onchange: (e) => { cur[name] = e.target.value; onChange(); } }, o.values.map((v) => el('option', { value: v, selected: cur[name] === v }, v)));
+    else if (o.type === 'boolean') control = el('label', {}, el('input', { type: 'checkbox', checked: !!cur[name], onchange: (e) => { cur[name] = e.target.checked; onChange(); } }), 'on');
+    else if (o.type === 'multi') control = el('span', {}, o.values.map((v) => el('label', {}, el('input', { type: 'checkbox', checked: cur[name].includes(v), onchange: (e) => { cur[name] = e.target.checked ? [...cur[name], v] : cur[name].filter((x) => x !== v); onChange(); } }), v)));
+    else continue;
+    grid.append(el('span', { class: 'mono', style: 'font-size:12px' }, name), control);
+  }
+  return grid;
+}
+function previewOf(b, icons, opts = defaultsOf(b), mode = 'card') {
+  const make = b.ref.startsWith('core/') ? LAYOUTS[b.id] || PREVIEWS[b.id] : null;
+  if (b.id === 'icons')
+    return [el('b', { style: 'font-size:13px' }, icons.library ? icons.library.name : 'No icon set'), bx('bx-help', icons.library ? `${icons.style} · ${icons.library.license} · ${icons.library.package}` : 'Choose one in the tokens file')];
+  return make ? make(opts, mode) : [bx('bx-help', 'No preview for this block.')];
+}
+const STATUS_KIND = { certified: 'ok', forming: 'warn', seed: 'live', unverified: 'warn' };
+const statusPill = (b) => (b.project ? pill(b.project.status === 'seed' ? 'picked (seed)' : b.project.status, STATUS_KIND[b.project.status] || '') : pill('not in project'));
+function layerSummary(b, layers) {
+  const ids = Object.keys(b.layers || {});
+  if (!ids.length) return null;
+  const sec = ids.filter((id) => layers[id]?.kind === 'security' && b.layers[id].default);
+  const perf = ids.filter((id) => layers[id]?.kind === 'performance');
+  return bx('layers', sec.length ? pill(`${sec.length} security on`, 'ok') : null, ...perf.map((id) => pill(`${layers[id].name}${b.layers[id].default ? '' : ' (option)'}`)));
+}
+function blockPanel(b, pack, all, onPick, vars, icons) {
+  const close = () => { document.querySelector('.bpanel')?.remove(); };
+  const usedBy = all.filter((x) => (x.uses || []).includes(b.id));
+  const optRows = Object.entries(b.options || {}).map(([name, o]) => ({ name, ...o }));
+  const layerRows = Object.entries(b.layers || {}).map(([id, cfg]) => ({ id, ...(pack.layers[id] || {}), on: cfg.default }));
+  const panel = el('aside', { class: 'bpanel', role: 'dialog', 'aria-label': b.name },
+    el('div', { class: 'bhead' }, el('b', {}, b.name), statusPill(b), el('button', { onclick: close, 'aria-label': 'Close' }, 'Close')),
+    el('section', {}, el('div', { class: 'muted mono' }, b.ref), el('p', { style: 'margin:6px 0 0' }, b.description),
+      el('div', { class: 'chips', style: 'margin-top:8px' }, pill(b.group), pill(b.level), ...(b.tokens || []).map((t) => pill(`reads ${t}`)))),
+    b.group === 'layout' && b.options ? (() => {
+      const cur = defaultsOf(b);
+      const stage = el('div', { class: 'bx bx-stage big', 'aria-label': 'Live preview' });
+      for (const [k, v] of Object.entries(vars || {})) stage.style.setProperty(k, v);
+      const draw = () => stage.replaceChildren(...previewOf(b, icons, cur, 'panel'));
+      draw();
+      return el('section', {}, el('h3', {}, 'Try the options'), stage, optionControls(b, cur, draw), el('div', { class: 'muted note' }, 'Only the preview changes. Nothing is written to the project.'));
+    })() : null,
+    b.uses?.length ? el('section', {}, el('h3', {}, 'Made of'), el('div', { class: 'chips' }, b.uses.map((u) => el('button', { class: 'chip', onclick: () => onPick(u) }, u)))) : null,
+    usedBy.length ? el('section', {}, el('h3', {}, 'Used by'), el('div', { class: 'chips' }, usedBy.map((u) => el('button', { class: 'chip', onclick: () => onPick(u.id) }, u.id)))) : null,
+    optRows.length ? el('section', {}, el('h3', {}, 'Options'), table([
+      { label: 'Option', mono: true, get: (o) => o.name },
+      { label: 'Choices', get: (o) => (o.type === 'boolean' ? 'yes / no' : o.type === 'text' ? 'text' : (o.values || []).join(', ')) },
+      { label: 'Default', get: (o) => (Array.isArray(o.default) ? o.default.join(', ') : String(o.default)) },
+    ], optRows)) : null,
+    layerRows.length ? el('section', {}, el('h3', {}, 'Layers'), table([
+      { label: 'Layer', get: (l) => el('span', {}, el('b', {}, l.name || l.id), el('div', { class: 'muted', style: 'font-size:12px' }, l.description || '')) },
+      { label: 'Kind', get: (l) => l.kind },
+      { label: 'Default', get: (l) => (l.kind === 'security' ? el('span', { class: 'lock' }, 'on, built in') : l.on ? 'on' : 'off') },
+    ], layerRows), el('div', { class: 'muted note' }, 'Security layers come with the block. Turning one off is the owner\'s choice, with a reason.')) : null);
+  close();
+  document.body.append(panel);
+  panel.querySelector('button')?.focus();
+  const onKey = (e) => { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onKey); } };
+  document.addEventListener('keydown', onKey);
+}
+async function boxView(view) {
+  const data = await papi('/box');
+  const theme = state.boxTheme || (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+  const vars = tokenVars(data.tokens, theme);
+  const all = data.packs.flatMap((p) => p.blocks.map((b) => ({ ...b, pack: p })));
+  // top bar: search and preview theme
+  const search = el('input', { type: 'search', placeholder: 'Search blocks', value: state.boxQuery || '', 'aria-label': 'Search blocks' });
+  const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Preview theme' }, ['light', 'dark'].map((t) => el('button', { class: theme === t ? 'on' : '', 'aria-pressed': String(theme === t), onclick: () => { state.boxTheme = t; render(); } }, t === 'light' ? 'Light' : 'Dark')));
+  view.append(el('div', { class: 'boxbar' }, search, el('span', { class: 'muted' }, 'Preview'), seg, el('span', { class: 'muted' }, `${all.length} blocks`)));
+  // stack: chosen by the owner, suggestion shown while a side is not chosen
+  const side = (s) => {
+    const v = data.stack.chosen[s];
+    if (v === 'none') return el('span', { class: 'muted' }, 'none: this project has no ' + s);
+    if (v) return el('span', {}, [v.framework, v.language, v.build, v.orm, v.database].filter(Boolean).join(', '));
+    const sug = data.stack.suggestion[s];
+    return el('span', {}, pill('not chosen yet', 'warn'), el('span', { class: 'muted' }, `  suggested: ${[sug.framework, sug.language, sug.build, sug.orm, sug.database].filter(Boolean).join(', ')}`));
+  };
+  view.append(card('Stack', el('div', { class: 'body' }, el('div', { class: 'stackrow' }, el('b', {}, 'Frontend'), side('frontend'), el('b', {}, 'Backend'), side('backend')),
+    el('div', { class: 'muted note' }, 'PatternFlow sets no stack. You choose it when you add blocks to the project; the suggestion is only offered.'))));
+  for (const msg of [...data.tokenIssues.map((i) => `Design tokens: ${i}`), ...data.packs.flatMap((p) => p.issues.map((i) => `Pack ${p.id}: ${i}`))])
+    view.append(el('div', { class: 'card', style: 'padding:10px 12px;border-color:var(--warn)' }, msg));
+  // cards per group
+  const cards = [];
+  const open = (b) => blockPanel(b, b.pack, all.filter((x) => x.pack === b.pack), (id) => { const t = all.find((x) => x.pack === b.pack && x.id === id); if (t) open(t); }, vars, data.icons);
+  for (const [g, title] of BOX_GROUPS) {
+    const blocks = all.filter((b) => b.group === g);
+    if (!blocks.length) continue;
+    const head = el('div', { class: 'bgroup' }, el('h2', {}, sectionIcon(title), title), el('span', { class: 'muted' }, `${blocks.length}`));
+    const grid = el('div', { class: 'bgrid' });
+    for (const b of blocks) {
+      const stage = el('div', { class: 'bx bx-stage', 'aria-hidden': 'true' }, ...previewOf(b, data.icons, defaultsOf(b), 'card'));
+      for (const [k, v] of Object.entries(vars)) stage.style.setProperty(k, v);
+      const c = el('section', { class: 'card bcard', tabindex: 0, role: 'button', 'aria-label': `${b.name}: open details`, onclick: () => open(b), onkeydown: (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open(b)) },
+        stage,
+        el('div', { class: 'bmeta' }, el('b', {}, b.name), b.level === 'composite' ? pill('composite') : null, statusPill(b)),
+        el('p', { class: 'bdesc' }, b.description),
+        layerSummary(b, b.pack.layers));
+      c.dataset.text = `${b.name} ${b.id} ${b.description}`.toLowerCase();
+      cards.push(c);
+      grid.append(c);
+    }
+    view.append(head, grid);
+  }
+  const filter = () => {
+    const q = search.value.trim().toLowerCase();
+    state.boxQuery = q;
+    for (const c of cards) c.style.display = !q || c.dataset.text.includes(q) ? '' : 'none';
+  };
+  search.addEventListener('input', filter);
+  filter();
+}
+
+// ---- timeline: events of a run grouped by task, then by session -----------------------
+function timeline(events) {
+  const sessions = new Map();
+  const tasks = new Map();
+  const runEvents = [];
+  const task = (id) => { if (!tasks.has(id)) tasks.set(id, { id, sessions: [], events: [], lane: null, status: null, usd: null, minutes: null }); return tasks.get(id); };
+  let phase = new Map();
+  for (const e of events) {
+    const p = e.payload || {};
+    if (e.kind === 'session.start') {
+      const s = { id: e.sessionId, role: p.role, model: p.model, effort: p.effort, task: p.task, lane: p.lane, start: e.ts, calls: 0, failed: 0, denied: 0, items: [], agents: new Map() };
+      sessions.set(e.sessionId, s);
+      (p.task ? task(p.task).sessions : runEvents).push(p.task ? s : { session: s });
+      continue;
+    }
+    const s = e.sessionId && sessions.get(e.sessionId);
+    if (e.kind === 'session.end' && s) { Object.assign(s, { status: p.status, usd: p.costDelta ?? p.cost, minutes: p.minutes, end: e.ts }); continue; }
+    if (e.kind === 'session.tool' && s) {
+      const agent = p.agentType || phase.get(s.id) || 'main session';
+      if (p.phase === 'pre') {
+        s.calls++;
+        const a = s.agents.get(agent) || { calls: 0, failed: 0 }; a.calls++; s.agents.set(agent, a);
+        if (p.tool === 'Agent') { phase.set(s.id, p.subagentType || 'agent'); s.items.push({ ts: e.ts, k: 'agent', kind: '', d: `${p.subagentType || 'agent'}: ${p.description || ''}` }); }
+        if (p.tool === 'Skill') s.items.push({ ts: e.ts, k: 'skill', kind: '', d: p.skill || '' });
+      } else if (p.ok === false) {
+        s.failed++;
+        const a = s.agents.get(agent) || { calls: 0, failed: 0 }; a.failed++; s.agents.set(agent, a);
+        s.items.push({ ts: e.ts, k: 'tool failed', kind: 'bad', d: `${p.tool} (${agent}) ${p.args || ''}` });
+      }
+      continue;
+    }
+    if (e.kind === 'session.file_read' || e.kind === 'session.file_write') continue;
+    const line = { ts: e.ts, k: e.kind, kind: '', d: describe(e.kind, p) };
+    // A module that is switched off, or a cost reference passed, is information, not a failure.
+    if (e.kind === 'decision.unavailable' && p.reason === 'disabled') line.kind = '';
+    else if (e.kind === 'budget.reference_exceeded') line.kind = 'warn';
+    else if (/denied|violation|failed|rejected|exceeded|unavailable/.test(e.kind) || p.status === 'fail' || p.ok === false) line.kind = 'bad';
+    else if (/completed|passed|commit/.test(e.kind)) line.kind = 'ok';
+    else if (/gate|paused|parked|fallback|warn/.test(e.kind)) line.kind = 'warn';
+    if (e.kind === 'policy.denied' && s) s.denied++;
+    if (s) { s.items.push(line); continue; }
+    const tid = p.task;
+    if (tid && !/^run\./.test(e.kind)) {
+      const t = task(tid);
+      t.events.push(line);
+      if (e.kind === 'router.classified' || e.kind === 'task.picked') t.lane = p.lane || t.lane;
+      if (e.kind === 'task.completed' || (e.kind === 'task.parked' && p.status)) Object.assign(t, { status: p.status || 'parked', usd: p.usd, minutes: p.minutes });
+    } else runEvents.push(line);
+  }
+  return { tasks: [...tasks.values()], runEvents };
+}
+function describe(kind, p) {
+  const pick = (...keys) => keys.map((k) => (p[k] != null && p[k] !== '' ? `${k}=${typeof p[k] === 'object' ? JSON.stringify(p[k]) : p[k]}` : null)).filter(Boolean).join('  ');
+  switch (kind) {
+    case 'router.classified': return `${p.lane} (${p.source})${p.exemplar ? ' exemplar=' + p.exemplar : ''}${p.rationale ? ' - ' + p.rationale : ''}`;
+    case 'router.fallback': return p.reason || '';
+    case 'git.commit': return `${p.repo}: ${p.message || ''}`;
+    case 'git.branch': return `${p.repo}: ${p.created ? 'created' : 'switched to'} ${p.branch}`;
+    case 'policy.denied': return `${p.command || ''} - ${p.reason || ''}`;
+    case 'verify.completed': return `${p.status}: ${p.summary || ''}`;
+    case 'verify.started': return p.command || '';
+    case 'violation': return `${p.kind}: ${p.detail || p.cmd || ''}`;
+    case 'gate.hit': return pick('gate', 'task', 'milestone', 'reason', 'proposed');
+    case 'task.parked': return pick('reason', 'recommendation', 'status', 'usd');
+    default: return pick('task', 'status', 'lane', 'reason', 'usd', 'minutes', 'attempt', 'cmd', 'module', 'verdict', 'outcome');
+  }
+}
+const evRow = (x) => el('div', { class: 'ev ' + x.kind }, el('span', { class: 't' }, time(x.ts)), el('span', { class: 'k' }, x.k), el('span', { class: 'd' }, x.d || ''));
+function sessionBlock(s) {
+  const agents = [...s.agents.entries()].map(([a, v]) => `${a} ${v.calls}${v.failed ? ` (${v.failed} failed)` : ''}`).join(' | ');
+  return el('div', { class: 'session' },
+    el('h4', {}, s.role || 'session', pill(`${s.model || '?'}${s.effort ? ' / ' + s.effort : ''}`), s.status ? pill(s.status, statusKind(s.status)) : pill('running', 'live'),
+      el('span', { class: 'muted' }, `${s.calls} calls, ${s.failed} failed${s.denied ? `, ${s.denied} denied` : ''}, ${usd(s.usd)}${s.minutes != null ? `, ${Number(s.minutes).toFixed(1)} min` : ''}`)),
+    agents ? el('div', { class: 'muted mono' }, agents) : null,
+    s.items.map(evRow));
+}
+function timelineView(events) {
+  const { tasks, runEvents } = timeline(events);
+  const out = [];
+  if (tasks.length)
+    out.push(card('Tasks', tasks.map((t, i) => el('details', { open: i === tasks.length - 1 },
+      el('summary', {}, el('b', {}, t.id), t.lane ? pill(t.lane) : null, t.status ? pill(t.status, statusKind(t.status)) : pill('in progress', 'live'),
+        el('span', { class: 'muted' }, `${t.sessions.length} session(s), ${t.sessions.reduce((n, s) => n + s.calls, 0)} calls${t.usd != null ? ', ' + usd(t.usd) : ''}`)),
+      el('div', { class: 'session' }, t.events.map(evRow)),
+      t.sessions.map(sessionBlock)))));
+  const loose = runEvents.filter((x) => !x.session);
+  const planner = runEvents.filter((x) => x.session).map((x) => x.session);
+  if (planner.length) out.push(card('Planning and decisions (Sr. PE, router)', el('div', { class: 'body' }, planner.map(sessionBlock))));
+  if (loose.length) out.push(card('Run events', el('div', { class: 'body' }, loose.map(evRow))));
+  return out.length ? out : [el('div', { class: 'empty' }, 'No events yet.')];
+}
+
+// ---- views ---------------------------------------------------------------------------
+const views = {
+  async docs(root) {
+    const cat = await docsCatalog();
+    root.append(el('p', { class: 'muted' }, `The kit's documents, from the installed version. ${DOCS.lang === 'pt-BR' ? 'Em português quando existe.' : 'Switch the language with the globe icon at the top.'}`));
+    root.append(el('div', { class: 'dgrid' }, ...cat.topics.filter((t) => t.docs.length).map((t) =>
+      card(t.topic, el('div', { class: 'dlist' }, ...t.docs.map((d) =>
+        el('button', { onclick: () => { DOCS.related = null; openDoc(d.id); } }, el('b', {}, d.title), el('span', {}, DOCS.lang === 'pt-BR' && d.pt ? d.pt : d.en))))))));
+  },
+  async projects(view) {
+    const add = async () => { const root = prompt('Path of a repository that has a .patternflow-ai-factory folder:'); if (!root) return; try { const p = await post('/api/projects', { root }); toast(`Added ${p.id}`); await refreshHeader(); selectProject(p.id); } catch (e) { toast(e.message); } };
+    const remove = async (p) => { if (!confirm(`Remove ${p.name} from the dashboard? The repository is not touched.`)) return; try { await api(`/api/projects/${p.id}`, { method: 'DELETE' }); if (state.pid === p.id) state.pid = null; await refreshHeader(); render(); } catch (e) { toast(e.message); } };
+    view.append(el('div', { class: 'row', style: 'margin:0 0 12px' }, el('button', { class: 'primary', onclick: add }, 'Add project'), el('span', { class: 'muted' }, `${state.projects.length} project(s)`)));
+    if (!state.projects.length) return view.append(el('div', { class: 'empty' }, 'No project yet. Run `patternflow init` in a repository, then add it here.'));
+    view.append(el('div', { class: 'grid' }, state.projects.map((p) => el('section', { class: 'card proj', onclick: () => selectProject(p.id) },
+      el('h3', {}, p.name, p.driverPid ? pill('loop running', 'live') : null, p.liveSessions ? pill(`${p.liveSessions} live session(s)`, 'live') : null, p.gates ? pill(`${p.gates} gate(s) waiting`, 'warn') : null, p.error ? pill('not loadable', 'bad') : null),
+      el('div', { class: 'path' }, p.root),
+      el('div', { class: 'muted' }, p.error ? p.error : p.lastRun ? `Last run ${p.lastRun.runId}: ${p.lastRun.status}, ${p.lastRun.tasksDone} done, ${usd(p.lastRun.usd)}` : 'No run yet'),
+      el('div', { class: 'row' }, el('button', { class: 'danger', onclick: (e) => { e.stopPropagation(); remove(p); } }, 'Remove'))))));
+  },
+  async runs(view) {
+    if (state.run) return views.run(view, state.run);
+    const runs = await papi('/runs');
+    const fetchNow = async (b) => { b.disabled = true; try { const r = await ppost('/fetch'); toast(r.ok ? 'History fetched from the remotes.' : `Fetch failed: ${r.error}`); render(); } catch (e) { toast(e.message); b.disabled = false; } };
+    view.append(el('div', { class: 'row', style: 'margin:0 0 12px' }, el('button', { onclick: (e) => fetchNow(e.target) }, 'Fetch history from remotes'), el('span', { class: 'muted' }, 'Runs come from this checkout and from every branch of the repository, so runs made on another machine or in a cloud session appear once fetched.')));
+    view.append(card('Runs', table([
+      { label: 'Run', mono: true, get: (r) => r.runId },
+      { label: 'Started', get: (r) => day(r.startedAt) },
+      { label: 'Status', get: (r) => pill(r.status, statusKind(r.status)) },
+      { label: 'Tasks done', num: true, get: (r) => r.tasksDone },
+      { label: 'Parked', num: true, get: (r) => r.tasksParked },
+      { label: 'Sessions', num: true, get: (r) => r.sessions },
+      { label: 'Tool calls', num: true, get: (r) => r.toolCalls },
+      { label: 'Denied', num: true, get: (r) => r.denied },
+      { label: 'Cost', num: true, get: (r) => usd(r.usd) },
+      { label: 'From', get: (r) => el('span', { class: 'muted mono' }, r.source) },
+    ], runs, (r) => { state.run = r.runId; render(); })));
+  },
+  async timing(view) {
+    const n = state.timingTasks || 15;
+    const pick = el('select', { 'aria-label': 'Number of tasks', onchange: (e) => { state.timingTasks = Number(e.target.value); render(); } }, [10, 15, 30, 60].map((v) => el('option', { value: v, selected: v === n }, `Last ${v} tasks`)));
+    view.append(el('div', { class: 'row', style: 'margin:0 0 12px' }, pick, el('span', { class: 'muted grow' }, 'Finished tasks in the order they ran, newest on the right. Select a task to see the phases of its run.')));
+    const data = await papi(`/timing?tasks=${n}`);
+    if (!data.tasks.length) return view.append(el('div', { class: 'empty' }, 'No finished task yet.'));
+    const totals = data.tasks.map((t) => t.total).sort((a, b) => a - b);
+    const med = (totals[Math.floor((totals.length - 1) / 2)] + totals[Math.ceil((totals.length - 1) / 2)]) / 2;
+    const slow = data.tasks.reduce((a, b) => (b.total > a.total ? b : a));
+    const share = (p) => data.tasks.reduce((s, t) => s + t.minutes[p], 0);
+    const top = data.phases.reduce((a, b) => (share(b) > share(a) ? b : a));
+    const all = data.tasks.reduce((s, t) => s + t.total, 0) || 1;
+    view.append(tiles([[mins(med), 'median per task'], [mins(slow.total), `slowest: ${slow.task.slice(0, 24)}`], [`${Math.round((share(top) / all) * 100)}%`, `of the time is ${top}`], [mins(data.tasks.reduce((s, t) => s + t.waiting, 0)), 'waiting (gates, limits)']]));
+    const runId = state.ganttRun && data.tasks.some((t) => t.runId === state.ganttRun) ? state.ganttRun : data.tasks[0].runId;
+    view.append(card('Time per task', el('div', { class: 'body' }, taskTimingChart(data, (t) => { state.ganttRun = t.runId; render(); }))));
+    view.append(await ganttCard(runId));
+  },
+  async sessions(view) {
+    if (state.session) return views.session(view, state.session);
+    const rows = await papi('/sessions');
+    view.append(el('div', { class: 'muted', style: 'margin-bottom:10px' }, 'Claude Code sessions of this project: the ones opened on this machine, read from their transcripts, and the ones another machine exported with its loop runs.'));
+    view.append(card(`Sessions (${rows.length})`, table([
+      { label: 'Session', get: (r) => el('span', {}, r.live ? pill('live', 'live') : null, ' ', (r.title || r.id).slice(0, 90)) },
+      { label: 'Last activity', get: (r) => day(r.last) },
+      { label: 'Model', get: (r) => r.model || '' },
+      { label: 'Agents', num: true, get: (r) => r.agents },
+      { label: 'Tool calls', num: true, get: (r) => r.calls },
+      { label: 'Errors', num: true, get: (r) => r.errors },
+      { label: 'Tokens in / out', num: true, get: (r) => `${tok(r.tokensIn)} / ${tok(r.tokensOut)}` },
+      { label: 'From', get: (r) => el('span', { class: 'muted mono' }, r.source || '') },
+    ], rows, (r) => { state.session = r.id; render(); })));
+  },
+  async session(view, id) {
+    const s = await papi(`/sessions/${id}`);
+    const all = []; (function walk(n) { all.push(n); n.children.forEach(walk); })(s);
+    const total = (k) => all.reduce((n, x) => n + (x[k] || 0), 0);
+    view.append(el('div', { class: 'row', style: 'margin:0 0 12px' }, el('button', { onclick: () => { state.session = null; render(); } }, 'All sessions'), el('b', {}, (s.title || s.prompt || s.id).slice(0, 80)), s.live ? pill('live', 'live') : null, s.source ? el('span', { class: 'muted mono' }, s.source) : null, el('button', { onclick: () => render() }, 'Refresh')));
+    view.append(tiles([[all.length - 1, 'agents'], [total('calls'), 'tool calls'], [total('errors'), 'errors'], [tok(total('tokensIn')), 'tokens in'], [tok(total('tokensOut')), 'tokens out'], [span(s.first, s.last), 'duration']]));
+    const working = all.filter((n) => n !== s && n.live);
+    if (working.length) view.append(card('Working now', el('div', { class: 'body' }, working.map((n) => el('div', {}, pill(n.agentType || n.kind, 'live'), ' ', n.description || '', el('span', { class: 'muted' }, ` ${n.calls} calls`))))));
+    view.append(card('Session tree', el('div', { class: 'body' }, nodeView(s, true))));
+  },
+  async run(view, runId) {
+    const [sum, ev, journal] = await Promise.all([papi(`/runs/${runId}`), papi(`/runs/${runId}/events`), papi(`/runs/${runId}/journal`)]);
+    view.append(el('div', { class: 'row', style: 'margin:0 0 12px' }, el('button', { onclick: () => { state.run = null; render(); } }, 'All runs'), el('b', { class: 'mono' }, runId), pill(sum.status, statusKind(sum.status)), el('span', { class: 'muted mono' }, sum.source || ''), sum.stopReason ? el('span', { class: 'muted' }, sum.stopReason) : null));
+    view.append(tiles([[sum.tasksDone, 'tasks done'], [sum.tasksParked, 'parked'], [sum.sessions, 'sessions'], [sum.toolCalls, 'tool calls'], [sum.denied, 'denied calls'], [sum.violations, 'violations'], [usd(sum.usd), 'cost']]));
+    view.append(await ganttCard(runId));
+    view.append(...timelineView(ev.events));
+    if (journal) view.append(el('section', { class: 'card' }, el('details', {}, el('summary', {}, el('b', {}, 'Journal')), el('div', { class: 'body' }, el('pre', {}, journal)))));
+  },
+  async live(view) {
+    view.append(el('div', { class: 'muted', style: 'margin-bottom:10px' }, 'Events of the current run, as the driver writes them.'));
+    const box = el('div', {});
+    view.append(box);
+    const draw = () => { box.replaceChildren(...timelineView(state.live)); };
+    if (SNAP) state.live = (await papi('/events/current')).events;
+    else if (!state.es) {
+      const first = await papi('/events/current');
+      state.live = first.events;
+      state.es = new EventSource(`/api/p/${state.pid}/events/stream?t=` + encodeURIComponent(TOKEN));
+      let skip = first.events.length;
+      state.es.addEventListener('reset', () => { if (skip === 0) state.live = []; });
+      state.es.onmessage = (m) => {
+        if (skip > 0) { skip--; return; }
+        try { state.live.push(JSON.parse(m.data)); } catch { return; }
+        if (state.tab === 'live') { clearTimeout(state.draw); state.draw = setTimeout(() => state.tab === 'live' && $('view').querySelector('#liveBox') && drawLive(), 300); }
+      };
+    }
+    box.id = 'liveBox';
+    draw();
+  },
+  async tasks(view) {
+    const tasks = await papi('/tasks');
+    view.append(card(`Backlog (${tasks.length})`, table([
+      { label: 'Task', mono: true, get: (t) => t.id },
+      { label: 'Title', get: (t) => t.title },
+      { label: 'Section', get: (t) => t.section },
+      { label: 'Type', get: (t) => t.type || '' },
+      { label: 'Priority', get: (t) => t.priority || '' },
+      { label: 'Lane', get: (t) => (t.run?.lane ? pill(t.run.lane) : '') },
+      { label: 'Attempts', num: true, get: (t) => t.run?.attempts ?? '' },
+      { label: 'Cost', num: true, get: (t) => (t.run?.usd != null ? usd(t.run.usd) : '') },
+      { label: '', get: (t) => el('button', { onclick: (e) => { e.stopPropagation(); start({ task: t.id }); } }, 'Run') },
+    ], tasks)));
+  },
+  async gates(view) {
+    const gates = await papi('/gates');
+    if (!gates.length) return view.append(el('div', { class: 'empty' }, 'No gate is waiting for a decision.'));
+    for (const g of gates) {
+      const lane = el('select', {}, ['mechanical', 'pattern', 'novel'].map((l) => el('option', { value: l }, l)));
+      const why = el('textarea', { rows: 2, placeholder: 'Why this lane (required when you choose one)' });
+      const answer = async (body) => { try { const r = await ppost(`/gates/${encodeURIComponent(g.task)}/answer`, body); toast(r.output || 'Answer recorded. Start the loop to continue.'); render(); } catch (e) { toast(e.message); } };
+      view.append(card(el('span', {}, 'Lane gate: ', el('b', { class: 'mono' }, g.task), ' ', g.answered ? pill('answered', 'ok') : pill('waiting', 'warn')),
+        el('div', { class: 'body' },
+          el('div', { class: 'row', style: 'margin:0 0 10px' }, el('button', { class: 'primary', onclick: () => answer({ confirmed: true }) }, 'Confirm the proposed lane'), el('span', { class: 'muted' }, 'or choose:'), lane, el('div', { class: 'grow' }, why), el('button', { onclick: () => answer({ lane: lane.value, reasoning: why.value }) }, 'Answer'))),
+        el('details', { open: true }, el('summary', {}, el('b', {}, 'Report')), el('div', { class: 'body' }, el('pre', {}, g.report)))));
+    }
+  },
+  async box(view) { return boxView(view); },
+  async patterns(view) {
+    const reg = await papi('/registry');
+    const count = (k) => reg.entries.filter((e) => e.status === k).length;
+    view.append(tiles([[reg.entries.length, 'patterns'], [count('certified'), 'certified'], [count('forming'), 'forming'], [count('unverified'), 'unverified']]));
+    view.append(card(`Pattern registry${reg.path ? ' - ' + reg.path : ''}`, table([
+      { label: 'Key', mono: true, get: (e) => e.key },
+      { label: 'Kind', get: (e) => e.kind || '' },
+      { label: 'Repo', get: (e) => e.repo || '' },
+      { label: 'Status', get: (e) => pill(e.status || '?', e.status === 'certified' ? 'ok' : e.status === 'forming' ? 'warn' : '') },
+      { label: 'Instances', num: true, get: (e) => e.instances },
+      { label: 'Description', get: (e) => e.description },
+    ], reg.entries)));
+  },
+  async tools(view) {
+    const runs = await papi('/runs');
+    if (!runs.length) return view.append(el('div', { class: 'empty' }, 'No run yet.'));
+    const runId = state.toolsRun || runs[0].runId;
+    const sel = el('select', { onchange: (e) => { state.toolsRun = e.target.value; render(); } }, runs.map((r) => el('option', { value: r.runId, selected: r.runId === runId }, r.runId)));
+    view.append(el('div', { class: 'row', style: 'margin:0 0 12px' }, el('span', { class: 'muted' }, 'Run'), sel));
+    const m = await papi(`/runs/${runId}/metrics`);
+    const calls = m.tools.reduce((n, t) => n + t.calls, 0), failed = m.tools.reduce((n, t) => n + t.failed, 0);
+    view.append(tiles([[calls, 'tool calls'], [failed, 'failed'], [calls ? pct(failed / calls) : '-', 'fail rate'], [m.sessions.reduce((n, s) => n + s.denied, 0), 'denied by policy']]));
+    const bar = (r) => el('div', { class: 'bar', title: pct(r.failRate) }, el('i', { style: `width:${Math.min(100, r.failRate * 100 * 4)}%` }));
+    const cols = (first) => [first, { label: 'Calls', num: true, get: (r) => r.calls }, { label: 'Failed', num: true, get: (r) => r.failed }, { label: 'Fail rate', num: true, get: (r) => pct(r.failRate) }, { label: '', get: bar }];
+    view.append(card('By agent', table([...cols({ label: 'Agent', get: (r) => r.key }), { label: 'Denied', num: true, get: (r) => r.denied }], m.agents)));
+    view.append(card('By tool', table(cols({ label: 'Tool', get: (r) => r.key }), m.tools)));
+    view.append(card('By session', table([
+      { label: 'Session', get: (r) => r.role || r.key },
+      { label: 'Task', mono: true, get: (r) => r.task || '' },
+      { label: 'Model', get: (r) => `${r.model || ''}${r.effort ? ' / ' + r.effort : ''}` },
+      { label: 'Calls', num: true, get: (r) => r.calls }, { label: 'Failed', num: true, get: (r) => r.failed }, { label: 'Denied', num: true, get: (r) => r.denied },
+      { label: 'Fail rate', num: true, get: (r) => pct(r.failRate) },
+      { label: 'Cost', num: true, get: (r) => usd(r.usd) },
+    ], m.sessions)));
+  },
+};
+function drawLive() { const b = document.getElementById('liveBox'); if (b) b.replaceChildren(...timelineView(state.live)); }
+
+async function start(body) {
+  try { const r = await ppost('/run', body); toast(`Driver started (pid ${r.pid}).`); state.tab = 'live'; setTimeout(refreshHeader, 800); render(); } catch (e) { toast(e.message); }
+}
+async function control(cmd) { try { await ppost('/control', { cmd }); toast(`Sent: ${cmd}`); } catch (e) { toast(e.message); } }
+async function refreshHeader() {
+  try {
+    const data = await api('/api/projects');
+    state.projects = data.projects;
+    if (!state.projects.some((p) => p.id === state.pid)) state.pid = state.projects.length === 1 ? state.projects[0].id : null;
+    const sel = $('project');
+    sel.replaceChildren(el('option', { value: '' }, state.projects.length ? 'Choose a project' : 'No project'), ...state.projects.map((p) => el('option', { value: p.id, selected: p.id === state.pid }, p.name)));
+    const p = state.projects.find((x) => x.id === state.pid);
+    document.title = p ? `${p.name} - PatternFlow` : 'PatternFlow';
+    $('meta').textContent = p && !p.error ? `base ${p.baseBranch} | kit ${data.version}` : `kit ${data.version}`;
+    const d = $('driver');
+    d.textContent = p?.driverPid ? `loop running (pid ${p.driverPid})` : 'loop idle';
+    d.className = 'pill ' + (p?.driverPid ? 'live' : '');
+    d.style.display = p ? '' : 'none';
+    $('runOnce').disabled = $('runAll').disabled = !p || !!p.driverPid || !!p.error;
+    $('pause').disabled = $('resume').disabled = $('kill').disabled = !p?.driverPid;
+    if (SNAP) {
+      $('meta').textContent += ` | snapshot of ${day(SNAP.at)}`;
+      for (const id of ['runOnce', 'runAll', 'pause', 'resume', 'kill']) { $(id).disabled = true; $(id).title = SNAP_ONLY_SHOWS; }
+    }
+  } catch (e) {
+    $('meta').textContent = e.message;
+  }
+}
+
+// ---- Documentation: the kit's documents by topic, a ? per page, a side panel ----------
+// The server lists and serves them from the installed package (/api/docs); the page renders
+// the Markdown itself, building DOM nodes (never HTML from the document).
+const DOCS = { catalog: null, lang: store.get('pf-doc-lang') === 'pt-BR' ? 'pt-BR' : 'en', open: null, related: null };
+async function docsCatalog() {
+  return (DOCS.catalog ||= await api('/api/docs'));
+}
+function applyLang(l) {
+  DOCS.lang = l;
+  store.set('pf-doc-lang', l);
+  const next = l === 'pt-BR' ? 'English' : 'Português (Brasil)';
+  $('lang').replaceChildren(icon('globe'), el('sub', {}, l === 'pt-BR' ? 'PT' : 'EN'));
+  $('lang').title = $('lang').ariaLabel = `Documents in ${next}`;
+  if (DOCS.open) openDoc(DOCS.open, { keepScroll: false });
+}
+const docMeta = (cat, id) => cat.topics.flatMap((t) => t.docs).find((d) => d.id === id);
+async function openHelp(tab) {
+  const cat = await docsCatalog();
+  DOCS.related = (cat.help[tab] || cat.help.docs).filter((id) => docMeta(cat, id));
+  openDoc(DOCS.related[0]);
+}
+function closeDocs() {
+  $('docs').hidden = true;
+  DOCS.open = null;
+}
+async function openDoc(id, { anchor } = {}) {
+  const cat = await docsCatalog();
+  const panel = $('docs');
+  // below the header, so the language and theme switches stay in reach
+  document.documentElement.style.setProperty('--docs-top', `${Math.round(document.querySelector('header').getBoundingClientRect().bottom)}px`);
+  panel.hidden = false;
+  DOCS.open = id;
+  const body = el('div', { class: 'db' }, el('div', { class: 'empty' }, 'Loading...'));
+  const meta = docMeta(cat, id);
+  const rel = (DOCS.related || []).length > 1
+    ? el('div', { class: 'rel' }, ...DOCS.related.map((r) => el('button', { class: r === id ? 'on' : '', onclick: () => openDoc(r) }, docMeta(cat, r)?.title || r)))
+    : null;
+  const head = el('div', { class: 'dh' }, icon('book'), el('h3', {}, meta?.title || id), el('span', { id: 'docLink' }),
+    el('button', { class: 'icon-only', title: 'Close', 'aria-label': 'Close', onclick: closeDocs }, icon('close')));
+  panel.replaceChildren(head, ...(rel ? [rel] : []), body);
+  try {
+    const d = await api(`/api/docs/${id}?lang=${encodeURIComponent(DOCS.lang)}`);
+    if (DOCS.open !== id) return;
+    const note = DOCS.lang === 'pt-BR' && d.lang !== 'pt-BR' ? el('p', { class: 'muted' }, 'Este documento existe só em inglês.') : null;
+    $('docLink').replaceChildren(el('a', { href: d.url, target: '_blank', rel: 'noopener noreferrer', title: 'Open on GitHub' }, icon('external'), 'GitHub'));
+    body.replaceChildren(...(note ? [note] : []), markdown(d.markdown, { path: d.path, cat }));
+    if (anchor) body.querySelector(`[id="${CSS.escape(anchor)}"]`)?.scrollIntoView();
+    else body.scrollTop = 0;
+  } catch (e) {
+    body.replaceChildren(el('div', { class: 'empty' }, e.message));
+  }
+}
+document.addEventListener('keydown', (e) => e.key === 'Escape' && !$('docs').hidden && closeDocs());
+
+// Paths: resolve a link of a document relative to its own path.
+function resolvePath(from, href) {
+  const parts = from.split('/').slice(0, -1);
+  for (const p of href.split('/')) {
+    if (p === '..') parts.pop();
+    else if (p && p !== '.') parts.push(p);
+  }
+  return parts.join('/');
+}
+const slug = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s/g, '-');
+function docLink(href, ctx, label) {
+  if (/^#/.test(href)) {
+    const a = decodeURIComponent(href.slice(1));
+    return el('a', { href: '#', onclick: (e) => { e.preventDefault(); $('docs').querySelector(`[id="${CSS.escape(a)}"]`)?.scrollIntoView(); } }, ...label);
+  }
+  if (/^https?:\/\//i.test(href)) return el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, ...label);
+  if (/^[a-z][\w+.-]*:/i.test(href)) return el('span', {}, ...label); // mailto:, javascript: and the like: text only
+  const [file, anchor] = href.split('#');
+  const path = resolvePath(ctx.path, file);
+  const target = ctx.cat.topics.flatMap((t) => t.docs).find((d) => d.en === path || d.pt === path);
+  if (target) return el('a', { href: '#', onclick: (e) => { e.preventDefault(); openDoc(target.id, { anchor }); } }, ...label);
+  return el('a', { href: `${ctx.cat.repo}/blob/main/${path}${anchor ? `#${anchor}` : ''}`, target: '_blank', rel: 'noopener noreferrer' }, ...label);
+}
+function docImg(src, alt, ctx, height) {
+  const path = /^https?:/i.test(src) ? '' : resolvePath(ctx.path, src);
+  const m = /^docs\/images\/([\w-]+\.(png|svg))$/.exec(path);
+  if (!m) return alt ? el('span', { class: 'muted' }, `[${alt}]`) : null;
+  if (SNAP && !SNAP.images[m[1]]) return alt ? el('span', { class: 'muted' }, `[${alt}]`) : null;
+  return el('img', { src: SNAP ? SNAP.images[m[1]] : `/docs-img/${m[1]}`, alt: alt || '', ...(height ? { height } : {}) });
+}
+
+// Inline Markdown: code, images, links, bold, italic, line breaks.
+function inline(text, ctx) {
+  const out = [];
+  const rules = [
+    [/`([^`]+)`/, (m) => el('code', {}, m[1])],
+    // a linked image (README badges): the image when it is ours, else its text as a chip
+    [/\[!\[([^\]]*)\]\(([^)\s]+)\)\]\(([^)\s]+)\)/, (m) => docLink(m[3], ctx, [/^https?:/i.test(m[2]) ? el('span', { class: 'badge' }, m[1]) : docImg(m[2], m[1], ctx)])],
+    [/!\[([^\]]*)\]\(([^)\s]+)\)/, (m) => docImg(m[2], m[1], ctx)],
+    [/\[([^\]]+)\]\(([^)\s]+)\)/, (m) => docLink(m[2], ctx, inline(m[1], ctx))],
+    [/<img\b[^>]*>/i, (m) => docImg(attr(m[0], 'src'), attr(m[0], 'alt'), ctx, attr(m[0], 'height'))],
+    [/<br\s*\/?>/i, () => el('br')],
+    [/\*\*([^*]+)\*\*/, (m) => el('strong', {}, ...inline(m[1], ctx))],
+    [/(^|[^\w])_([^_]+)_(?!\w)/, (m) => [m[1], el('em', {}, ...inline(m[2], ctx))]],
+    [/(^|[^*\w])\*([^*\s][^*]*)\*(?!\*)/, (m) => [m[1], el('em', {}, ...inline(m[2], ctx))]],
+    [/<\/?[a-z][^>]*>/i, () => null], // any other HTML tag: dropped, its text stays
+  ];
+  let rest = text;
+  while (rest) {
+    let best = null;
+    for (const [re, make] of rules) {
+      const m = re.exec(rest);
+      if (m && (!best || m.index < best.m.index)) best = { m, make };
+    }
+    if (!best) { out.push(rest); break; }
+    if (best.m.index) out.push(rest.slice(0, best.m.index));
+    const node = best.make(best.m);
+    out.push(...[].concat(node).filter((n) => n != null && n !== ''));
+    rest = rest.slice(best.m.index + best.m[0].length);
+  }
+  return out;
+}
+const attr = (tag, name) => (new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, 'i').exec(tag) || [])[1] || '';
+
+// Block Markdown: headings, fences, tables, lists, quotes, rules, HTML blocks, paragraphs.
+function markdown(src, ctx) {
+  const lines = src.replace(/\r\n?/g, '\n').split('\n');
+  const root = el('div', { class: 'md' });
+  const isTable = (i) => /\|/.test(lines[i] || '') && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1] || '');
+  const listRe = /^(\s*)([-*+]|\d+\.)\s+(.*)$/;
+  const startsBlock = (l, i) => /^(#{1,6}\s|```|>\s?|\s*([-*+]|\d+\.)\s+|<\w)/.test(l) || /^(-{3,}|\*{3,})\s*$/.test(l) || isTable(i);
+  const cells = (l) => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (!l.trim()) { i++; continue; }
+    let m;
+    if ((m = /^```/.exec(l))) {
+      const code = [];
+      for (i++; i < lines.length && !/^```/.test(lines[i]); i++) code.push(lines[i]);
+      i++;
+      root.append(el('pre', {}, el('code', {}, code.join('\n'))));
+    } else if ((m = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(l))) {
+      root.append(el(`h${m[1].length}`, { id: slug(m[2].replace(/[`*_]|\[([^\]]*)\]\([^)]*\)/g, '$1')) }, ...inline(m[2], ctx)));
+      i++;
+    } else if (/^(-{3,}|\*{3,})\s*$/.test(l)) {
+      root.append(el('hr'));
+      i++;
+    } else if (isTable(i)) {
+      const head = cells(l);
+      const rows = [];
+      for (i += 2; i < lines.length && /\|/.test(lines[i]) && lines[i].trim(); i++) rows.push(cells(lines[i]));
+      root.append(el('table', {}, el('thead', {}, el('tr', {}, ...head.map((c) => el('th', {}, ...inline(c, ctx))))),
+        el('tbody', {}, ...rows.map((r) => el('tr', {}, ...r.map((c) => el('td', {}, ...inline(c, ctx))))))));
+    } else if (/^>\s?/.test(l)) {
+      const q = [];
+      for (; i < lines.length && /^>\s?/.test(lines[i]); i++) q.push(lines[i].replace(/^>\s?/, ''));
+      root.append(el('blockquote', {}, ...markdown(q.join('\n'), ctx).childNodes));
+    } else if (listRe.test(l)) {
+      const items = [];
+      for (; i < lines.length; i++) {
+        const li = lines[i];
+        if (!li.trim()) { if (listRe.test(lines[i + 1] || '') || /^\s{2,}\S/.test(lines[i + 1] || '')) continue; break; }
+        if (listRe.test(li) || /^\s{2,}\S/.test(li)) items.push(li);
+        else break;
+      }
+      root.append(list(items, ctx));
+    } else if (/^<\w/.test(l)) {
+      const block = [];
+      for (; i < lines.length && lines[i].trim(); i++) block.push(lines[i]);
+      const html = block.join('\n');
+      if (/<picture/i.test(html)) {
+        const dark = document.documentElement.dataset.theme !== 'light';
+        const srcset = attr((/<source[^>]*prefers-color-scheme:\s*dark[^>]*>/i.exec(html) || [''])[0], 'srcset');
+        const img = (/<img\b[^>]*>/i.exec(html) || [''])[0];
+        const node = docImg(dark && srcset ? srcset : attr(img, 'src'), attr(img, 'alt'), ctx, attr(img, 'height'));
+        if (node) root.append(el('p', { class: 'center' }, node));
+      } else {
+        const text = html.replace(/<(?!img\b|br\b)\/?[a-z][^>]*>/gi, ' ').replace(/\s+/g, ' ').trim();
+        if (text) root.append(el('p', { class: /align="center"/i.test(html) ? 'center' : '' }, ...inline(text, ctx)));
+      }
+    } else {
+      const para = [];
+      for (; i < lines.length && lines[i].trim() && !(para.length && startsBlock(lines[i], i)); i++) para.push(lines[i].trim());
+      root.append(el('p', {}, ...inline(para.join(' '), ctx)));
+    }
+  }
+  return root;
+}
+// A list from its lines: items by indentation, nested lists inside their item.
+function list(lines, ctx) {
+  const re = /^(\s*)([-*+]|\d+\.)\s+(.*)$/;
+  const base = re.exec(lines[0])[1].length;
+  const ordered = /\d/.test(re.exec(lines[0])[2]);
+  const ul = el(ordered ? 'ol' : 'ul');
+  let item = null;
+  let text = [];
+  let sub = [];
+  const flush = () => {
+    if (!item) return;
+    item.append(...inline(text.join(' '), ctx));
+    if (sub.length) item.append(list(sub, ctx));
+    ul.append(item);
+  };
+  for (const l of lines) {
+    const m = re.exec(l);
+    if (m && m[1].length === base) {
+      flush();
+      item = el('li');
+      text = [m[3]];
+      sub = [];
+    } else if (m && m[1].length > base) sub.push(l);
+    else if (sub.length) sub.push(l);
+    else text.push(l.trim());
+  }
+  flush();
+  return ul;
+}
+
+async function render() {
+  if (!state.pid && state.tab !== 'docs') state.tab = 'projects';
+  $('tabs').replaceChildren(
+    ...TABS.map(([id, label]) => el('button', { class: state.tab === id ? 'on' : '', disabled: !['projects', 'docs'].includes(id) && !state.pid, onclick: () => { state.tab = id; state.run = state.session = null; render(); } }, label)),
+    el('button', { class: 'help', title: 'Documents about this page', 'aria-label': 'Documents about this page', onclick: () => openHelp(state.tab) }, icon('help')),
+  );
+  const view = $('view');
+  hideTip();
+  view.replaceChildren(el('div', { class: 'empty' }, 'Loading...'));
+  const fresh = document.createDocumentFragment();
+  try { await views[state.tab](fresh); view.replaceChildren(fresh); } catch (e) { view.replaceChildren(el('div', { class: 'empty' }, e.message)); }
+}
+let resizeT; window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => (state.tab === 'timing' || state.run) && render(), 250); });
+$('project').onchange = (e) => (e.target.value ? selectProject(e.target.value) : (state.pid = null, render()));
+$('theme').onclick = () => applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+applyTheme(store.get('pf-theme') === 'light' ? 'light' : 'dark');
+$('lang').onclick = () => { applyLang(DOCS.lang === 'pt-BR' ? 'en' : 'pt-BR'); if (state.tab === 'docs') render(); };
+applyLang(DOCS.lang);
+$('runOnce').onclick = () => start({ once: true });
+$('runAll').onclick = () => start({});
+$('pause').onclick = () => control('pause');
+$('resume').onclick = () => control('resume');
+$('kill').onclick = () => confirm('Stop the session that is running now?') && control('kill');
+if (!TOKEN) $('view').replaceChildren(el('div', { class: 'empty' }, 'Open this page with the link printed by `patternflow serve` (it carries the access token).'));
+else { refreshHeader().then(() => { if (state.pid) state.tab = 'runs'; render(); }); if (!SNAP) setInterval(refreshHeader, 5000); }
+</script>
+</body>
+</html>

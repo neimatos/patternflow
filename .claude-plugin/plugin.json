@@ -1,0 +1,13 @@
+{
+  "name": "patternflow",
+  "version": "0.1.0",
+  "description": "The pattern-driven AI Software Factory. Agents build by copying what already works: Claude Code by default, any coding CLI as a setting.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "agents",
+    "workflow",
+    "automation",
+    "loop",
+    "patterns"
+  ]
+}

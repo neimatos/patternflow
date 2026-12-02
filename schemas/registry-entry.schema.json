@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/neimatos/patternflow/blob/main/schemas/registry-entry.schema.json",
+  "title": "PatternFlow pattern registry entry (.patternflow-ai-factory/templates/features.json, one key)",
+  "description": "The shape of an entry. `patternflow validate-registry` also checks paths, anchors and the rules of each status (PATTERNS.md, LANES.md).",
+  "type": "object",
+  "required": [
+    "kind",
+    "repo",
+    "status",
+    "description",
+    "exemplar",
+    "instances",
+    "files",
+    "slots",
+    "verify",
+    "docs",
+    "pairs",
+    "notes"
+  ],
+  "properties": {
+    "kind": {
+      "enum": [
+        "page",
+        "extension"
+      ]
+    },
+    "repo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "certified",
+        "unverified",
+        "forming",
+        "seed"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "block": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$"
+    },
+    "forming_task": {
+      "type": "string"
+    },
+    "exemplar": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "instances": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "files": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "slots": {
+      "type": "array"
+    },
+    "verify": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "docs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "pairs": {
+      "type": "array"
+    },
+    "notes": {
+      "type": "array"
+    }
+  }
+}

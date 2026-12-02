@@ -1,0 +1,7 @@
+# Hosts the run may reach, one per line; "*.example.com" covers its subdomains.
+# Git remote, npm registry, model API. Add your own git host or registry here.
+github.com
+codeload.github.com
+objects.githubusercontent.com
+registry.npmjs.org
+api.anthropic.com

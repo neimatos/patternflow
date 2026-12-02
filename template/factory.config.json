@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "project": "my-project",
+  "scope": "delivery of features, fixes and improvements",
+
+  "stack": {
+    "frontend": null,
+    "backend": null
+  },
+
+  "i18n": {
+    "language": null,
+    "condense": true,
+    "files": [".patternflow-ai-factory/docs/00-product"],
+    "outputs": ["gate", "journal"],
+    "glossary": ".patternflow-ai-factory/i18n/glossary.md",
+    "onUntranslated": "stop"
+  },
+
+  "paths": {
+    "features": []
+  },
+
+  "lanes": {
+    "mechanical": {
+      "description": "Renames, moves, formatting, boilerplate. No decisions.",
+      "model": "fast",
+      "effort": "low",
+      "requires_exemplar": false,
+      "requires_automatic_verify": true,
+      "max_files": 30,
+      "reference_seed": { "usd": 0.3, "minutes": 15 },
+      "srpe": "never",
+      "gates": ["close"]
+    },
+    "pattern": {
+      "description": "Work that has an analogue in the code. The session copies the exemplar and applies the delta; no repo exploration.",
+      "model": "balanced",
+      "effort": "high",
+      "requires_exemplar": true,
+      "requires_automatic_verify": true,
+      "max_files": 15,
+      "reference_seed": { "usd": 2.0, "minutes": 45 },
+      "always_allow": [],
+      "srpe": "on_decision_only",
+      "gates": ["close"]
+    },
+    "novel": {
+      "description": "A capability unit has no analogue in the code, or a failed implementation needs analysis. Full pipeline.",
+      "requires_exemplar": false,
+      "requires_automatic_verify": true,
+      "max_files": null,
+      "reference_seed": { "usd": 10.0, "minutes": 180 },
+      "srpe": "required",
+      "gates": ["start", "decisions", "close"]
+    }
+  },
+
+  "router": {
+    "enabled": true,
+    "model": "fast",
+    "effort": "low",
+    "confidence_floor": 0.7,
+    "fallback_lane": "novel",
+    "tree": [],
+    "standards_docs": [
+      ".patternflow-ai-factory/docs/40-ux",
+      ".patternflow-ai-factory/docs/50-standards/PATTERNS.md",
+      ".patternflow-ai-factory/docs/50-standards/CODING-STANDARD.md",
+      ".patternflow-ai-factory/docs/50-standards/SECURITY-BASELINE.md"
+    ]
+  },
+
+  "verify": {
+    "install": "",
+    "typecheck": "",
+    "lint": "patternflow lint-new <repoRoot>",
+    "build": "",
+    "test_scoped": "",
+    "scoped": { "template": "", "max_seconds": 300 }
+  },
+
+  "secondary_repo": {
+    "verify": { "build": "", "test_scoped": "" }
+  },
+
+  "conventions": {
+    "agent_output": "concise",
+    "language_docs": "en-US",
+    "emojis": false,
+    "commit_format": "type: message\n\n- changes\n- files",
+    "docs": {
+      "default": [
+        ".patternflow-ai-factory/docs/50-standards/CODING-STANDARD.md",
+        ".patternflow-ai-factory/docs/50-standards/PATTERNS.md"
+      ]
+    }
+  },
+
+  "pipelines": {
+    "feature-pipeline": { "scope": "new features, fixes and chores", "file_split_limit": 15 },
+    "feature-completion-pipeline": { "scope": "one module piece on a finished architecture", "instrument": "checklists/feature-completion.md" },
+    "module-closure-pipeline": { "scope": "closes one module: reconcile spec, verify, review, changelog" }
+  },
+
+  "budgets": {
+    "task": { "tool_calls": 120, "files_touched": 15, "fix_loops": 2 },
+    "run": { "tasks": 10, "minutes_per_task": 45 }
+  },
+
+  "events": {
+    "emit_tool_calls": true,
+    "emit_file_io": true,
+    "emit_git": true
+  },
+
+  "control": {
+    "commands": ["pause", "resume", "kill", "skip", "retry", "set_cap", "approve", "start_task"]
+  },
+
+  "autonomy": {
+    "enabled": ["L0", "L1", "L3"],
+    "lane_defaults": { "mechanical": "L1", "pattern": "L1", "novel": "L0" }
+  },
+
+  "ci": {
+    "defaultTier": 2,
+    "criticalTier": 2,
+    "critical": [],
+    "workspaces": {}
+  }
+}

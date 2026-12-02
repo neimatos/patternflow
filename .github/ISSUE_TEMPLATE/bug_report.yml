@@ -1,0 +1,47 @@
+name: Bug report
+description: Something does not work as the docs say.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. For a security problem, do not use this form: see SECURITY.md.
+        Remove keys, tokens and private project details from anything you paste.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran, what you expected, what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. patternflow init --name demo
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The error, the journal lines or `patternflow doctor` output.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: PatternFlow version or commit
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Coding CLI (provider)
+      options: [Claude Code, Another CLI (provider id command), Not related]
+  - type: input
+    id: env
+    attributes:
+      label: Node version and operating system
+      placeholder: Node 22.11, Ubuntu 24.04

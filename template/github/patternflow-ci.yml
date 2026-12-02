@@ -1,0 +1,51 @@
+# PatternFlow CI tiers (docs/ci.md). Copy to .github/workflows/ and set BASE and DEPLOY.
+# The loop's publisher labels each pull request with the Sr. PE's tier (ci:0..ci:2) and
+# workspaces (ci-ws:<name>); `patternflow ci` raises the tier when the diff reaches further
+# than planned, records why, and runs only the commands of that tier
+# (factory.config.json ci.workspaces). A pull request into the deploy branch is a promotion:
+# every workspace, full.
+name: PatternFlow CI
+
+on:
+  pull_request:
+    branches: [develop, staging]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  workflow_dispatch:
+
+concurrency:
+  group: patternflow-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DEPLOY: staging   # the branch a promotion goes to
+  KIT: .patternflow-ai-factory/kit/bin/patternflow.mjs   # the vendored CLI; or `patternflow` when installed
+
+jobs:
+  tier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tier, raised by the diff, then its commands
+        env:
+          PATTERNFLOW_CI_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          BASE_REF: ${{ github.base_ref || 'develop' }}
+        run: |
+          promotion=""
+          if [ "$BASE_REF" = "$DEPLOY" ]; then promotion="--promotion"; fi
+          node "$KIT" ci --base "origin/$BASE_REF" $promotion --json patternflow-ci.json
+      - name: Keep the record (benchmark)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: patternflow-ci-${{ github.event.pull_request.number || github.run_id }}
+          path: patternflow-ci.json
+          if-no-files-found: ignore

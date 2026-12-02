@@ -1,0 +1,572 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/neimatos/patternflow/blob/main/schemas/factory.config.schema.json",
+  "title": "PatternFlow project config (.patternflow-ai-factory/factory.config.json)",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "project": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string"
+    },
+    "stack": {
+      "type": "object",
+      "properties": {
+        "frontend": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "const": "none"
+            },
+            {
+              "type": "object",
+              "required": [
+                "language",
+                "framework"
+              ],
+              "properties": {
+                "language": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "framework": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          ]
+        },
+        "backend": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "const": "none"
+            },
+            {
+              "type": "object",
+              "required": [
+                "language",
+                "framework"
+              ],
+              "properties": {
+                "language": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "framework": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "paths": {
+      "type": "object",
+      "properties": {
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "lanes": {
+      "type": "object",
+      "properties": {
+        "mechanical": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A tier (strong, balanced, fast), a Claude alias (opus, sonnet, haiku) or an exact model id"
+            },
+            "effort": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max",
+                "ultracode",
+                null
+              ]
+            },
+            "requires_exemplar": {
+              "type": "boolean"
+            },
+            "requires_automatic_verify": {
+              "type": "boolean"
+            },
+            "max_files": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "reference_seed": {
+              "type": "object",
+              "properties": {
+                "usd": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minutes": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            "always_allow": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "srpe": {
+              "enum": [
+                "never",
+                "on_decision_only",
+                "required"
+              ]
+            },
+            "gates": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "start",
+                  "decisions",
+                  "close"
+                ]
+              }
+            }
+          }
+        },
+        "pattern": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A tier (strong, balanced, fast), a Claude alias (opus, sonnet, haiku) or an exact model id"
+            },
+            "effort": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max",
+                "ultracode",
+                null
+              ]
+            },
+            "requires_exemplar": {
+              "type": "boolean"
+            },
+            "requires_automatic_verify": {
+              "type": "boolean"
+            },
+            "max_files": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "reference_seed": {
+              "type": "object",
+              "properties": {
+                "usd": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minutes": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            "always_allow": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "srpe": {
+              "enum": [
+                "never",
+                "on_decision_only",
+                "required"
+              ]
+            },
+            "gates": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "start",
+                  "decisions",
+                  "close"
+                ]
+              }
+            },
+            "prompt": {
+              "type": "string"
+            }
+          }
+        },
+        "novel": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A tier (strong, balanced, fast), a Claude alias (opus, sonnet, haiku) or an exact model id"
+            },
+            "effort": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max",
+                "ultracode",
+                null
+              ]
+            },
+            "requires_exemplar": {
+              "type": "boolean"
+            },
+            "requires_automatic_verify": {
+              "type": "boolean"
+            },
+            "max_files": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "reference_seed": {
+              "type": "object",
+              "properties": {
+                "usd": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minutes": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            "always_allow": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "srpe": {
+              "enum": [
+                "never",
+                "on_decision_only",
+                "required"
+              ]
+            },
+            "gates": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "start",
+                  "decisions",
+                  "close"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "router": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A tier (strong, balanced, fast), a Claude alias (opus, sonnet, haiku) or an exact model id"
+        },
+        "effort": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultracode",
+            null
+          ]
+        },
+        "confidence_floor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fallback_lane": {
+          "enum": [
+            "mechanical",
+            "pattern",
+            "novel"
+          ]
+        },
+        "tree": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "standards_docs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "prompt": {
+          "type": "string"
+        }
+      }
+    },
+    "verify": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object"
+          }
+        ]
+      }
+    },
+    "secondary_repo": {
+      "type": "object"
+    },
+    "conventions": {
+      "type": "object"
+    },
+    "pipelines": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "budgets": {
+      "type": "object"
+    },
+    "events": {
+      "type": "object",
+      "properties": {
+        "emit_tool_calls": {
+          "type": "boolean"
+        },
+        "emit_file_io": {
+          "type": "boolean"
+        },
+        "emit_git": {
+          "type": "boolean"
+        }
+      }
+    },
+    "control": {
+      "type": "object",
+      "properties": {
+        "commands": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "pause",
+              "resume",
+              "kill",
+              "skip",
+              "retry",
+              "set_cap",
+              "approve",
+              "start_task"
+            ]
+          }
+        }
+      }
+    },
+    "autonomy": {
+      "type": "object"
+    },
+    "i18n": {
+      "type": "object",
+      "description": "Translation module: the owner writes in their language, the agents read English (docs/languages.md)",
+      "properties": {
+        "language": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+        },
+        "condense": {
+          "type": "boolean"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "gate",
+              "journal"
+            ]
+          }
+        },
+        "glossary": {
+          "type": "string"
+        },
+        "onUntranslated": {
+          "enum": [
+            "stop",
+            "warn"
+          ]
+        }
+      }
+    },
+    "ci": {
+      "type": "object",
+      "description": "CI tiers of the pull requests the loop opens (docs/ci.md): the Sr. PE plans a tier, `patternflow ci` raises it by the diff and runs the workspace commands.",
+      "properties": {
+        "labelPrefix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workspaceLabelPrefix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "defaultTier": {
+          "enum": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "description": "Tier when the pull request has no ci label (default 2)"
+        },
+        "criticalTier": {
+          "enum": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "description": "Lowest tier when a critical path changed (default 2)"
+        },
+        "critical": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Path patterns of critical code (** and * allowed)"
+        },
+        "workspaces": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "root": {
+                "type": "string"
+              },
+              "uses": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "setup": {
+                "type": "string"
+              },
+              "check": {
+                "type": "string"
+              },
+              "related": {
+                "type": "string"
+              },
+              "full": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "paths"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
